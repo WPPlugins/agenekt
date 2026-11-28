@@ -1,8 +1,8 @@
 <?php
 /**
- * Shared base for the AppConnect Elementor widgets.
+ * Shared base for the Agenekt Elementor widgets.
  *
- * @package AppConnect
+ * @package Agenekt
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Base widget.
  */
-abstract class AppConnect_Elementor_Base extends \Elementor\Widget_Base {
+abstract class Agenekt_Elementor_Base extends \Elementor\Widget_Base {
 
 	/**
 	 * Category.
@@ -20,7 +20,7 @@ abstract class AppConnect_Elementor_Base extends \Elementor\Widget_Base {
 	 * @return string[]
 	 */
 	public function get_categories() {
-		return array( 'appconnect' );
+		return array( 'agenekt' );
 	}
 
 	/**
@@ -38,7 +38,7 @@ abstract class AppConnect_Elementor_Base extends \Elementor\Widget_Base {
 	 * @return string[]
 	 */
 	public function get_style_depends() {
-		return array( 'appconnect' );
+		return array( 'agenekt' );
 	}
 
 	/**
@@ -87,7 +87,7 @@ abstract class AppConnect_Elementor_Base extends \Elementor\Widget_Base {
 	 */
 	protected function pick_control( $id, $label, $kind, $value_key, $manual_label, $help, $condition = array() ) {
 		$options = array();
-		foreach ( AppConnect_Connection::items( $kind ) as $item ) {
+		foreach ( Agenekt_Connection::items( $kind ) as $item ) {
 			if ( ! empty( $item[ $value_key ] ) && ! empty( $item['name'] ) ) {
 				$state = isset( $item['status'] ) && ! in_array( strtolower( (string) $item['status'] ), array( 'published', 'active', 'live', 'scheduled' ), true ) ? ' (' . $item['status'] . ')' : '';
 				$options[ (string) $item[ $value_key ] ] = $item['name'] . $state;

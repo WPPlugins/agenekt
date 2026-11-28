@@ -5,18 +5,18 @@
 ( function () {
 	'use strict';
 
-	var cfg = window.appconnectAdmin || {};
+	var cfg = window.agenektAdmin || {};
 
 	document.addEventListener( 'submit', function ( event ) {
 		var form = event.target;
-		var question = form && form.getAttribute ? form.getAttribute( 'data-appconnect-confirm' ) : '';
+		var question = form && form.getAttribute ? form.getAttribute( 'data-agenekt-confirm' ) : '';
 		if ( question && ! window.confirm( question ) ) {
 			event.preventDefault();
 		}
 	} );
 
-	var btn = document.getElementById( 'appconnect-test' );
-	var out = document.getElementById( 'appconnect-test-result' );
+	var btn = document.getElementById( 'agenekt-test' );
+	var out = document.getElementById( 'agenekt-test-result' );
 	if ( ! btn || ! out ) {
 		return;
 	}
@@ -24,7 +24,7 @@
 	btn.addEventListener( 'click', function () {
 		btn.disabled = true;
 		out.textContent = cfg.checking || '';
-		var body = new URLSearchParams( { action: 'appconnect_test', _ajax_nonce: cfg.nonce || '' } );
+		var body = new URLSearchParams( { action: 'agenekt_test', _ajax_nonce: cfg.nonce || '' } );
 		fetch( cfg.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: body } )
 			.then( function ( r ) { return r.json(); } )
 			.then( function ( r ) {

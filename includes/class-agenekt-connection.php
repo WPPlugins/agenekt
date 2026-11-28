@@ -11,7 +11,7 @@
  * 3. This site exchanges the code for a site key, server to server. The key
  *    is stored encrypted and is never shown to anyone.
  *
- * @package AppConnect
+ * @package Agenekt
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -21,11 +21,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Connection, key storage and API client.
  */
-class AppConnect_Connection {
+class Agenekt_Connection {
 
-	const OPTION        = 'appconnect_connection';
-	const STATE_OPTION  = 'appconnect_connect_state';
-	const MANIFEST_KEY  = 'appconnect_manifest';
+	const OPTION        = 'agenekt_connection';
+	const STATE_OPTION  = 'agenekt_connect_state';
+	const MANIFEST_KEY  = 'agenekt_manifest';
 	const MANIFEST_TTL  = 600; // Ten minutes; the editors re-read it on demand.
 	const KEY_PREFIX    = 'rsk_site_';
 
@@ -34,10 +34,10 @@ class AppConnect_Connection {
 	 */
 	public static function init() {
 		add_action( 'admin_init', array( __CLASS__, 'handle_return' ) );
-		add_action( 'admin_post_appconnect_connect', array( __CLASS__, 'start_connect' ) );
-		add_action( 'admin_post_appconnect_disconnect', array( __CLASS__, 'disconnect' ) );
-		add_action( 'admin_post_appconnect_manual_key', array( __CLASS__, 'save_manual_key' ) );
-		add_action( 'admin_post_appconnect_refresh', array( __CLASS__, 'refresh' ) );
+		add_action( 'admin_post_agenekt_connect', array( __CLASS__, 'start_connect' ) );
+		add_action( 'admin_post_agenekt_disconnect', array( __CLASS__, 'disconnect' ) );
+		add_action( 'admin_post_agenekt_manual_key', array( __CLASS__, 'save_manual_key' ) );
+		add_action( 'admin_post_agenekt_refresh', array( __CLASS__, 'refresh' ) );
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -88,7 +88,7 @@ class AppConnect_Connection {
 		if ( '' === $salt ) {
 			$salt = wp_salt( 'auth' );
 		}
-		return hash( 'sha256', 'appconnect|' . $salt, true );
+		return hash( 'sha256', 'agenekt|' . $salt, true );
 	}
 
 	/**
@@ -160,18 +160,18 @@ class AppConnect_Connection {
 				'key_hint'     => substr( $key, 0, strlen( self::KEY_PREFIX ) + 4 ) . '…',
 				'workspace'    => is_array( $workspace ) ? $workspace : array(),
 				'connected_at' => time(),
-				'app_url'      => AppConnect_Settings::app_url(),
+				'app_url'      => Agenekt_Settings::app_url(),
 			),
 			false
 		);
 		delete_transient( self::MANIFEST_KEY );
 
 		// Fill in what the settings screen used to ask for by hand.
-		$settings = AppConnect_Settings::all();
+		$settings = Agenekt_Settings::all();
 		if ( ! empty( $workspace['label'] ) ) {
-			$settings['workspace'] = AppConnect_Settings::slug( $workspace['label'] );
+			$settings['workspace'] = Agenekt_Settings::slug( $workspace['label'] );
 		}
-		update_option( AppConnect_Settings::OPTION, $settings );
+		update_option( Agenekt_Settings::OPTION, $settings );
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -185,7 +185,7 @@ class AppConnect_Connection {
 	 * @return string
 	 */
 	public static function screen_url( $args = array() ) {
-		return add_query_arg( $args, admin_url( 'admin.php?page=' . AppConnect_Admin::PAGE ) );
+		return add_query_arg( $args, admin_url( 'admin.php?page=' . Agenekt_Admin::PAGE ) );
 	}
 
 	/**
@@ -195,7 +195,7 @@ class AppConnect_Connection {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'You are not allowed to connect this site.', 'agenekt' ), 403 );
 		}
-		check_admin_referer( 'appconnect_connect' );
+		check_admin_referer( 'agenekt_connect' );
 
 		$state = wp_generate_password( 32, false, false );
 		update_option(
@@ -219,22 +219,22 @@ class AppConnect_Connection {
 		$encoded = rtrim( strtr( base64_encode( $payload ), '+/', '-_' ), '=' ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- URL payload.
 
 		// The app is a different host on purpose, so wp_safe_redirect does not apply.
-		wp_redirect( AppConnect_Settings::app_url() . '/connect/wordpress/' . $encoded ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- the administrator's own app address.
+		wp_redirect( Agenekt_Settings::app_url() . '/connect/wordpress/' . $encoded ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- the administrator's own app address.
 		exit;
 	}
 
 	/**
-	 * Back from the app with ?appconnect_code=…&state=… — exchange the code.
+	 * Back from the app with ?agenekt_code=…&state=… — exchange the code.
 	 */
 	public static function handle_return() {
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- the one-time state below is the CSRF check for this redirect.
-		if ( ! isset( $_GET['page'], $_GET['appconnect_code'] ) || AppConnect_Admin::PAGE !== $_GET['page'] ) {
+		if ( ! isset( $_GET['page'], $_GET['agenekt_code'] ) || Agenekt_Admin::PAGE !== $_GET['page'] ) {
 			return;
 		}
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
-		$code  = preg_replace( '/[^a-f0-9]/', '', strtolower( sanitize_text_field( wp_unslash( $_GET['appconnect_code'] ) ) ) );
+		$code  = preg_replace( '/[^a-f0-9]/', '', strtolower( sanitize_text_field( wp_unslash( $_GET['agenekt_code'] ) ) ) );
 		$state = isset( $_GET['state'] ) ? sanitize_text_field( wp_unslash( $_GET['state'] ) ) : '';
 		// phpcs:enable
 
@@ -251,12 +251,12 @@ class AppConnect_Connection {
 		}
 
 		$res = wp_remote_post(
-			AppConnect_Settings::app_url() . '/api/partner/v1/site/exchange',
+			Agenekt_Settings::app_url() . '/api/partner/v1/site/exchange',
 			array(
 				'timeout' => 15,
 				'headers' => array(
 					'Content-Type'         => 'application/json',
-					'X-AppConnect-Version' => APPCONNECT_VERSION,
+					'X-Agenekt-Version' => AGENEKT_VERSION,
 				),
 				'body'    => wp_json_encode(
 					array(
@@ -272,7 +272,7 @@ class AppConnect_Connection {
 			if ( is_wp_error( $res ) ) {
 				self::finish( 'unreachable' );
 			}
-			set_transient( 'appconnect_notice_detail', isset( $body['error'] ) ? sanitize_text_field( $body['error'] ) : '', 120 );
+			set_transient( 'agenekt_notice_detail', isset( $body['error'] ) ? sanitize_text_field( $body['error'] ) : '', 120 );
 			self::finish( 'exchange' );
 		}
 
@@ -284,10 +284,10 @@ class AppConnect_Connection {
 	/**
 	 * Back to the settings screen with a message, then stop.
 	 *
-	 * @param string $notice Notice code (see AppConnect_Admin::notices()).
+	 * @param string $notice Notice code (see Agenekt_Admin::notices()).
 	 */
 	private static function finish( $notice ) {
-		wp_safe_redirect( self::screen_url( array( 'appconnect_notice' => $notice ) ) );
+		wp_safe_redirect( self::screen_url( array( 'agenekt_notice' => $notice ) ) );
 		exit;
 	}
 
@@ -299,8 +299,8 @@ class AppConnect_Connection {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'You are not allowed to connect this site.', 'agenekt' ), 403 );
 		}
-		check_admin_referer( 'appconnect_manual_key' );
-		$key = isset( $_POST['appconnect_key'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['appconnect_key'] ) ) ) : '';
+		check_admin_referer( 'agenekt_manual_key' );
+		$key = isset( $_POST['agenekt_key'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['agenekt_key'] ) ) ) : '';
 		if ( 0 !== strpos( $key, self::KEY_PREFIX ) ) {
 			self::finish( 'manual_format' );
 		}
@@ -310,7 +310,7 @@ class AppConnect_Connection {
 		}
 		self::store( $key, isset( $res['data']['workspace'] ) ? $res['data']['workspace'] : array() );
 		set_transient( self::MANIFEST_KEY, $res['data'], self::MANIFEST_TTL );
-		update_option( 'appconnect_manifest_last', $res['data'], false );
+		update_option( 'agenekt_manifest_last', $res['data'], false );
 		self::finish( 'connected' );
 	}
 
@@ -321,7 +321,7 @@ class AppConnect_Connection {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'You are not allowed to disconnect this site.', 'agenekt' ), 403 );
 		}
-		check_admin_referer( 'appconnect_disconnect' );
+		check_admin_referer( 'agenekt_disconnect' );
 		if ( self::is_connected() ) {
 			self::request( 'DELETE', '' );
 		}
@@ -335,7 +335,7 @@ class AppConnect_Connection {
 	public static function forget() {
 		delete_option( self::OPTION );
 		delete_transient( self::MANIFEST_KEY );
-		delete_option( 'appconnect_manifest_last' );
+		delete_option( 'agenekt_manifest_last' );
 	}
 
 	/**
@@ -345,7 +345,7 @@ class AppConnect_Connection {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'You are not allowed to do that.', 'agenekt' ), 403 );
 		}
-		check_admin_referer( 'appconnect_refresh' );
+		check_admin_referer( 'agenekt_refresh' );
 		$manifest = self::manifest( true );
 		self::finish( $manifest ? 'refreshed' : 'refresh_failed' );
 	}
@@ -381,13 +381,13 @@ class AppConnect_Connection {
 			'headers' => array(
 				'Authorization'        => 'Bearer ' . $key,
 				'Content-Type'         => 'application/json',
-				'X-AppConnect-Version' => APPCONNECT_VERSION,
+				'X-Agenekt-Version' => AGENEKT_VERSION,
 			),
 		);
 		if ( null !== $body ) {
 			$args['body'] = wp_json_encode( $body );
 		}
-		$res = wp_remote_request( AppConnect_Settings::app_url() . '/api/partner/v1/site' . $path, $args );
+		$res = wp_remote_request( Agenekt_Settings::app_url() . '/api/partner/v1/site' . $path, $args );
 		if ( is_wp_error( $res ) ) {
 			return array(
 				'ok'     => false,
@@ -403,7 +403,7 @@ class AppConnect_Connection {
 
 		// The key was revoked in the app (Settings → Websites → Disconnect).
 		if ( 401 === $status && $stored ) {
-			update_option( 'appconnect_revoked', time(), false );
+			update_option( 'agenekt_revoked', time(), false );
 		}
 
 		return array(
@@ -436,9 +436,9 @@ class AppConnect_Connection {
 		}
 		$res = self::request( 'GET', '/manifest' );
 		if ( $res['ok'] && is_array( $res['data'] ) ) {
-			delete_option( 'appconnect_revoked' );
+			delete_option( 'agenekt_revoked' );
 			set_transient( self::MANIFEST_KEY, $res['data'], self::MANIFEST_TTL );
-			update_option( 'appconnect_manifest_last', $res['data'], false );
+			update_option( 'agenekt_manifest_last', $res['data'], false );
 			if ( ! empty( $res['data']['workspace'] ) ) {
 				$data              = self::data();
 				$data['workspace'] = $res['data']['workspace'];
@@ -446,7 +446,7 @@ class AppConnect_Connection {
 			}
 			return $res['data'];
 		}
-		$last = get_option( 'appconnect_manifest_last' );
+		$last = get_option( 'agenekt_manifest_last' );
 		if ( is_array( $last ) ) {
 			// Try again in a minute rather than on every page load.
 			set_transient( self::MANIFEST_KEY, $last, MINUTE_IN_SECONDS );

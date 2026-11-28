@@ -5,7 +5,7 @@
  * slows a visitor down or loses a lead. Failed sends are retried with
  * back-off and listed on the Activity tab with a Retry button.
  *
- * @package AppConnect
+ * @package Agenekt
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -15,11 +15,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Background queue.
  */
-class AppConnect_Queue {
+class Agenekt_Queue {
 
 	const DB_VERSION = '1';
-	const CRON_HOOK  = 'appconnect_process_queue';
-	const CLEAN_HOOK = 'appconnect_clean_queue';
+	const CRON_HOOK  = 'agenekt_process_queue';
+	const CLEAN_HOOK = 'agenekt_clean_queue';
 	const BATCH      = 50;
 
 	/** Minutes to wait before attempt N+1. After the last one an item is marked failed. */
@@ -34,8 +34,8 @@ class AppConnect_Queue {
 		add_action( self::CRON_HOOK . '_soon', array( __CLASS__, 'process' ) );
 		add_action( self::CLEAN_HOOK, array( __CLASS__, 'clean' ) );
 		add_action( 'init', array( __CLASS__, 'maybe_install' ) );
-		add_action( 'admin_post_appconnect_retry', array( __CLASS__, 'retry_failed' ) );
-		add_action( 'admin_post_appconnect_send_now', array( __CLASS__, 'send_now' ) );
+		add_action( 'admin_post_agenekt_retry', array( __CLASS__, 'retry_failed' ) );
+		add_action( 'admin_post_agenekt_send_now', array( __CLASS__, 'send_now' ) );
 	}
 
 	/**
@@ -45,7 +45,7 @@ class AppConnect_Queue {
 	 */
 	public static function table() {
 		global $wpdb;
-		return $wpdb->prefix . 'appconnect_queue';
+		return $wpdb->prefix . 'agenekt_queue';
 	}
 
 	/**
@@ -55,7 +55,7 @@ class AppConnect_Queue {
 	 * @return array
 	 */
 	public static function schedules( $schedules ) {
-		$schedules['appconnect_five_minutes'] = array(
+		$schedules['agenekt_five_minutes'] = array(
 			'interval' => 5 * MINUTE_IN_SECONDS,
 			'display'  => __( 'Every five minutes (Agenekt)', 'agenekt' ),
 		);
@@ -66,11 +66,11 @@ class AppConnect_Queue {
 	 * Create or upgrade the table and schedule the jobs.
 	 */
 	public static function maybe_install() {
-		if ( get_option( 'appconnect_db_version' ) !== self::DB_VERSION ) {
+		if ( get_option( 'agenekt_db_version' ) !== self::DB_VERSION ) {
 			self::install();
 		}
 		if ( ! wp_next_scheduled( self::CRON_HOOK ) ) {
-			wp_schedule_event( time() + MINUTE_IN_SECONDS, 'appconnect_five_minutes', self::CRON_HOOK );
+			wp_schedule_event( time() + MINUTE_IN_SECONDS, 'agenekt_five_minutes', self::CRON_HOOK );
 		}
 		if ( ! wp_next_scheduled( self::CLEAN_HOOK ) ) {
 			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', self::CLEAN_HOOK );
@@ -103,7 +103,7 @@ class AppConnect_Queue {
 				KEY created_at (created_at)
 			) {$charset};"
 		);
-		update_option( 'appconnect_db_version', self::DB_VERSION );
+		update_option( 'agenekt_db_version', self::DB_VERSION );
 	}
 
 	/**
@@ -125,7 +125,7 @@ class AppConnect_Queue {
 	 * @return bool
 	 */
 	public static function push( $event, $contact = null, $data = array(), $source = '' ) {
-		if ( ! AppConnect_Connection::is_connected() ) {
+		if ( ! Agenekt_Connection::is_connected() ) {
 			return false;
 		}
 		$event = preg_replace( '/[^A-Za-z0-9_-]/', '', (string) $event );
@@ -166,13 +166,13 @@ class AppConnect_Queue {
 	 * @return int Number of items handled.
 	 */
 	public static function process() {
-		if ( ! AppConnect_Connection::is_connected() || get_option( 'appconnect_revoked' ) ) {
+		if ( ! Agenekt_Connection::is_connected() || get_option( 'agenekt_revoked' ) ) {
 			return 0;
 		}
-		if ( get_transient( 'appconnect_queue_lock' ) ) {
+		if ( get_transient( 'agenekt_queue_lock' ) ) {
 			return 0;
 		}
-		set_transient( 'appconnect_queue_lock', 1, 2 * MINUTE_IN_SECONDS );
+		set_transient( 'agenekt_queue_lock', 1, 2 * MINUTE_IN_SECONDS );
 
 		global $wpdb;
 		$table   = self::table();
@@ -188,7 +188,7 @@ class AppConnect_Queue {
 				$item     = json_decode( $row->payload, true );
 				$events[] = is_array( $item ) ? $item : array( 'event' => 'invalid' );
 			}
-			$res = AppConnect_Connection::request( 'POST', '/events', array( 'events' => $events ) );
+			$res = Agenekt_Connection::request( 'POST', '/events', array( 'events' => $events ) );
 
 			foreach ( $rows as $i => $row ) {
 				if ( $res['ok'] && isset( $res['data']['results'][ $i ] ) ) {
@@ -207,8 +207,8 @@ class AppConnect_Queue {
 				break; // The app is unreachable or refused the batch: wait for the next run.
 			}
 		}
-		delete_transient( 'appconnect_queue_lock' );
-		update_option( 'appconnect_queue_last_run', time(), false );
+		delete_transient( 'agenekt_queue_lock' );
+		update_option( 'agenekt_queue_last_run', time(), false );
 		return $handled;
 	}
 
@@ -323,14 +323,14 @@ class AppConnect_Queue {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'You are not allowed to do that.', 'agenekt' ), 403 );
 		}
-		check_admin_referer( 'appconnect_retry' );
+		check_admin_referer( 'agenekt_retry' );
 		global $wpdb;
 		$table = self::table();
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
 		$wpdb->query( $wpdb->prepare( "UPDATE %i SET status = 'pending', attempts = 0, next_at = %s WHERE status = 'failed'", $table, gmdate( 'Y-m-d H:i:s' ) ) );
-		delete_option( 'appconnect_revoked' );
+		delete_option( 'agenekt_revoked' );
 		self::process();
-		wp_safe_redirect( AppConnect_Connection::screen_url( array( 'tab' => 'activity', 'appconnect_notice' => 'retried' ) ) );
+		wp_safe_redirect( Agenekt_Connection::screen_url( array( 'tab' => 'activity', 'agenekt_notice' => 'retried' ) ) );
 		exit;
 	}
 
@@ -341,14 +341,14 @@ class AppConnect_Queue {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'You are not allowed to do that.', 'agenekt' ), 403 );
 		}
-		check_admin_referer( 'appconnect_send_now' );
+		check_admin_referer( 'agenekt_send_now' );
 		global $wpdb;
 		$table = self::table();
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- own table.
 		$wpdb->query( $wpdb->prepare( "UPDATE %i SET next_at = %s WHERE status = 'pending'", $table, gmdate( 'Y-m-d H:i:s' ) ) );
-		delete_option( 'appconnect_revoked' );
+		delete_option( 'agenekt_revoked' );
 		self::process();
-		wp_safe_redirect( AppConnect_Connection::screen_url( array( 'tab' => 'activity', 'appconnect_notice' => 'sent' ) ) );
+		wp_safe_redirect( Agenekt_Connection::screen_url( array( 'tab' => 'activity', 'agenekt_notice' => 'sent' ) ) );
 		exit;
 	}
 }

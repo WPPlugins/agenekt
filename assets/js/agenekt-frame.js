@@ -1,12 +1,12 @@
 /**
  * Auto-height for embedded frames. A frame can report its height by
- * posting { type: 'appconnect:height', height: N }.
+ * posting { type: 'agenekt:height', height: N }.
  * Messages are accepted only from the frame's own window and origin.
  */
 ( function () {
 	'use strict';
 
-	var TYPES = [ 'appconnect:height' ];
+	var TYPES = [ 'agenekt:height' ];
 
 	/*
 	 * When a frame gets much shorter (a long form replaced by its thank-you
@@ -44,10 +44,10 @@
 			return;
 		}
 
-		var frames = document.querySelectorAll( 'iframe.appconnect-frame[data-appconnect-auto="1"]' );
+		var frames = document.querySelectorAll( 'iframe.agenekt-frame[data-agenekt-auto="1"]' );
 		for ( var i = 0; i < frames.length; i++ ) {
 			var frame = frames[ i ];
-			if ( frame.contentWindow === event.source && frame.getAttribute( 'data-appconnect-origin' ) === event.origin ) {
+			if ( frame.contentWindow === event.source && frame.getAttribute( 'data-agenekt-origin' ) === event.origin ) {
 				var previous = frame.offsetHeight;
 				frame.style.height = height + 'px';
 				keepInView( frame, previous, height );

@@ -4,67 +4,51 @@
  * settings, the connection (the workspace is told to retire the site key)
  * and the outgoing queue. Content in the workspace is not touched.
  *
- * @package AppConnect
+ * @package Agenekt
  */
 
 if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit;
 }
 
-/*
- * Another copy of this plugin is still installed (the folder was renamed in
- * 1.0.4 and again in 1.0.7). It uses the same settings and the
- * same connection, so leave them in place for it.
- */
-$appconnect_copies = array(
-	'appconnect'                              => 'appconnect.php',
-	'getappconnect'                           => 'appconnect.php',
-	'agenekt'                                 => 'agenekt.php',
-);
-foreach ( $appconnect_copies as $appconnect_folder => $appconnect_main ) {
-	if ( basename( __DIR__ ) !== $appconnect_folder && file_exists( WP_PLUGIN_DIR . '/' . $appconnect_folder . '/' . $appconnect_main ) ) {
-		return;
-	}
+if ( ! defined( 'AGENEKT_VERSION' ) ) {
+	define( 'AGENEKT_VERSION', 'uninstall' );
 }
-
-if ( ! defined( 'APPCONNECT_VERSION' ) ) {
-	define( 'APPCONNECT_VERSION', 'uninstall' );
+if ( ! defined( 'AGENEKT_DEFAULT_APP_URL' ) ) {
+	define( 'AGENEKT_DEFAULT_APP_URL', 'https://connect.agenekt.com' );
 }
-if ( ! defined( 'APPCONNECT_DEFAULT_APP_URL' ) ) {
-	define( 'APPCONNECT_DEFAULT_APP_URL', 'https://connect.agenekt.com' );
+if ( ! class_exists( 'Agenekt_Settings' ) ) {
+	require_once __DIR__ . '/includes/class-agenekt-settings.php';
 }
-if ( ! class_exists( 'AppConnect_Settings' ) ) {
-	require_once __DIR__ . '/includes/class-appconnect-settings.php';
-}
-if ( ! class_exists( 'AppConnect_Connection' ) ) {
-	require_once __DIR__ . '/includes/class-appconnect-connection.php';
+if ( ! class_exists( 'Agenekt_Connection' ) ) {
+	require_once __DIR__ . '/includes/class-agenekt-connection.php';
 }
 
 /**
  * Clean one site.
  */
-function appconnect_uninstall_site() {
+function agenekt_uninstall_site() {
 	global $wpdb;
-	if ( AppConnect_Connection::is_connected() ) {
-		AppConnect_Connection::request( 'DELETE', '' ); // Best effort: retire the key in the workspace.
+	if ( Agenekt_Connection::is_connected() ) {
+		Agenekt_Connection::request( 'DELETE', '' ); // Best effort: retire the key in the workspace.
 	}
-	foreach ( array( 'appconnect_settings', 'appconnect_connection', 'appconnect_connect_state', 'appconnect_manifest_last', 'appconnect_revoked', 'appconnect_db_version', 'appconnect_queue_last_run', 'appconnect_backfill' ) as $option ) {
+	foreach ( array( 'agenekt_settings', 'agenekt_connection', 'agenekt_connect_state', 'agenekt_manifest_last', 'agenekt_revoked', 'agenekt_db_version', 'agenekt_queue_last_run', 'agenekt_backfill' ) as $option ) {
 		delete_option( $option );
 	}
-	delete_transient( 'appconnect_manifest' );
-	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}appconnect_queue" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- removing the plugin's own table on uninstall.
-	wp_clear_scheduled_hook( 'appconnect_process_queue' );
-	wp_clear_scheduled_hook( 'appconnect_process_queue_soon' );
-	wp_clear_scheduled_hook( 'appconnect_clean_queue' );
-	wp_clear_scheduled_hook( 'appconnect_backfill_users' );
+	delete_transient( 'agenekt_manifest' );
+	$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}agenekt_queue" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- removing the plugin's own table on uninstall.
+	wp_clear_scheduled_hook( 'agenekt_process_queue' );
+	wp_clear_scheduled_hook( 'agenekt_process_queue_soon' );
+	wp_clear_scheduled_hook( 'agenekt_clean_queue' );
+	wp_clear_scheduled_hook( 'agenekt_backfill_users' );
 }
 
 if ( is_multisite() ) {
-	foreach ( get_sites( array( 'fields' => 'ids' ) ) as $appconnect_site_id ) {
-		switch_to_blog( $appconnect_site_id );
-		appconnect_uninstall_site();
+	foreach ( get_sites( array( 'fields' => 'ids' ) ) as $agenekt_site_id ) {
+		switch_to_blog( $agenekt_site_id );
+		agenekt_uninstall_site();
 		restore_current_blog();
 	}
 } else {
-	appconnect_uninstall_site();
+	agenekt_uninstall_site();
 }

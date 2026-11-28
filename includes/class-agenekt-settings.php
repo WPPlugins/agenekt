@@ -2,7 +2,7 @@
 /**
  * Stored settings and the rules for reading them safely.
  *
- * @package AppConnect
+ * @package Agenekt
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -13,15 +13,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Settings access. Everything that reads an option goes through here, so
  * defaults and validation live in one place.
  */
-class AppConnect_Settings {
-
-	/**
-	 * Former default addresses, replaced by the current default when read.
-	 */
-	const LEGACY_APP_URLS = array( 'https://connect.getappconnect.com' );
+class Agenekt_Settings {
 
 
-	const OPTION = 'appconnect_settings';
+
+	const OPTION = 'agenekt_settings';
 
 	/**
 	 * Default values.
@@ -30,7 +26,7 @@ class AppConnect_Settings {
 	 */
 	public static function defaults() {
 		return array(
-			'app_url'       => APPCONNECT_DEFAULT_APP_URL,
+			'app_url'       => AGENEKT_DEFAULT_APP_URL,
 			'workspace'     => '',
 			'chat_enabled'  => 0,
 			'chat_widget'   => '',
@@ -50,10 +46,6 @@ class AppConnect_Settings {
 	public static function all() {
 		$saved = get_option( self::OPTION, array() );
 		$saved = is_array( $saved ) ? $saved : array();
-		// Before 1.0.8 the default address was on the retired domain.
-		if ( isset( $saved['app_url'] ) && in_array( untrailingslashit( (string) $saved['app_url'] ), self::LEGACY_APP_URLS, true ) ) {
-			$saved['app_url'] = APPCONNECT_DEFAULT_APP_URL;
-		}
 		return wp_parse_args( $saved, self::defaults() );
 	}
 
@@ -75,7 +67,7 @@ class AppConnect_Settings {
 	 */
 	public static function app_url() {
 		$url = untrailingslashit( (string) self::get( 'app_url' ) );
-		return $url ? $url : APPCONNECT_DEFAULT_APP_URL;
+		return $url ? $url : AGENEKT_DEFAULT_APP_URL;
 	}
 
 	/**

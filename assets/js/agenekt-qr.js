@@ -33,7 +33,7 @@
 		if ( typeof window.qrcode !== 'function' ) {
 			return;
 		}
-		var nodes = document.querySelectorAll( '.appconnect-qr__code:not([data-done])' );
+		var nodes = document.querySelectorAll( '.agenekt-qr__code:not([data-done])' );
 		for ( var i = 0; i < nodes.length; i++ ) {
 			var node = nodes[ i ];
 			var size = Math.max( 64, Math.min( 1024, parseInt( node.getAttribute( 'data-size' ), 10 ) || 200 ) );
@@ -51,7 +51,7 @@
 			node.innerHTML = svg;
 			node.setAttribute( 'data-done', '1' );
 
-			var link = node.parentNode.querySelector( '.appconnect-qr__download' );
+			var link = node.parentNode.querySelector( '.agenekt-qr__download' );
 			if ( link ) {
 				link.setAttribute( 'href', 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent( svg ) );
 			}

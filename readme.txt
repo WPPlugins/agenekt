@@ -4,7 +4,7 @@ Tags: crm, chat widget, forms, woocommerce, booking
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.8
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -55,8 +55,8 @@ This plugin connects to the Agenekt application, operated by Velocity Automation
 * **Support requests** are sent from this site's server with what the visitor typed, the page address, the site language and the visitor's IP address (used only to limit repeated requests).
 * **Forms, surveys, quizzes, funnels, stores, webinars and booking pages** are loaded from the application inside an iframe. The visitor's browser loads them directly from the application, which receives the visitor's IP address, browser details and anything they type or submit.
 * **Form popups** load the script `form-embed.js` from the application.
-* **The chat widget** loads the script `embed/appconnect-chat-widget.js` from the application. The visitor's browser sends chat messages, a random visitor ID and any contact details the visitor gives to the application.
-* **The reviews widget** loads the script `widgets/appconnect-reviews.js` from the application, which reads that widget's public reviews.
+* **The chat widget** loads the script `embed/agenekt-chat-widget.js` from the application. The visitor's browser sends chat messages, a random visitor ID and any contact details the visitor gives to the application.
+* **The reviews widget** loads the script `widgets/agenekt-reviews.js` from the application, which reads that widget's public reviews.
 * **The connection check** (run only when an administrator presses "Check connection") contacts the application from this site's server.
 * **Disconnecting or deleting the plugin** tells the application to retire this site's key.
 
@@ -100,13 +100,13 @@ Check that the widget is switched on in your workspace, that this site's domain 
 
 == Shortcodes ==
 
-* `[appconnect_form form="contact-us" mode="inline"]` – mode can be inline, popup, slide or button.
-* `[appconnect_survey url="…"]`, `[appconnect_quiz url="…"]`, `[appconnect_funnel url="…"]`, `[appconnect_store url="…"]`, `[appconnect_webinar url="…"]`, `[appconnect_booking url="…"]`
-* `[appconnect_embed type="page" url="…" height="auto"]`
-* `[appconnect_chat height="600"]`
-* `[appconnect_support phone="1" company="0"]`
-* `[appconnect_reviews widget="rw_…"]`
-* `[appconnect_qr url="" size="200" label="Scan me" download="1"]`
+* `[agenekt_form form="contact-us" mode="inline"]` – mode can be inline, popup, slide or button.
+* `[agenekt_survey url="…"]`, `[agenekt_quiz url="…"]`, `[agenekt_funnel url="…"]`, `[agenekt_store url="…"]`, `[agenekt_webinar url="…"]`, `[agenekt_booking url="…"]`
+* `[agenekt_embed type="page" url="…" height="auto"]`
+* `[agenekt_chat height="600"]`
+* `[agenekt_support phone="1" company="0"]`
+* `[agenekt_reviews widget="rw_…"]`
+* `[agenekt_qr url="" size="200" label="Scan me" download="1"]`
 
 == Third-party code ==
 
@@ -114,8 +114,12 @@ QR codes are generated with qrcode-generator by Kazuhiko Arase, MIT license (htt
 
 == Changelog ==
 
+= 1.1.0 =
+* Everything now uses the Agenekt name: shortcodes (for example [agenekt_form]), blocks, Elementor widgets, scripts and stored settings.
+* After updating, connect the site again from the Agenekt menu.
+
 = 1.0.8 =
-* The default app address is now https://connect.agenekt.com. Sites still using the former default address move to it automatically; sites with their own (white-label) address keep it.
+* The default app address is now https://connect.agenekt.com. Sites with their own (white-label) address keep it.
 * Terms and privacy links point to agenekt.com.
 
 = 1.0.7 =
@@ -128,14 +132,14 @@ QR codes are generated with qrcode-generator by Kazuhiko Arase, MIT license (htt
 
 = 1.0.5 =
 * Embedded forms and pages resize using the plugin's own message only.
-* Deleting an older copy of the plugin (folder "appconnect") no longer fails or removes the connection the current copy uses.
+* Deleting an older copy of the plugin no longer fails or removes the connection the current copy uses.
 * Code quality: escaping, translation domain and database queries brought in line with Plugin Check.
 
 = 1.0.4 =
 * Plugin folder and text domain renamed.
 
 = 1.0.3 =
-* The default workspace address is now https://connect.getappconnect.com, . Sites that set their own (white-label) address keep it.
+* New default workspace address. Sites that set their own (white-label) address keep it.
 
 = 1.0.2 =
 * Forms now show in the language of the page they are on. On a translated page (WPML or Polylang), the form's labels, options, buttons and messages appear in that language. Add lang="fr" to a shortcode to choose a language yourself.

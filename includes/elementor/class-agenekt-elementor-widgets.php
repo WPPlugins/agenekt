@@ -1,9 +1,9 @@
 <?php
 /**
- * The AppConnect Elementor widgets. Each one calls the same renderer as the
+ * The Agenekt Elementor widgets. Each one calls the same renderer as the
  * matching block and shortcode.
  *
- * @package AppConnect
+ * @package Agenekt
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -15,11 +15,11 @@ use Elementor\Controls_Manager;
 /**
  * Form widget.
  */
-class AppConnect_Elementor_Form extends AppConnect_Elementor_Base {
+class Agenekt_Elementor_Form extends Agenekt_Elementor_Base {
 
 	/** @return string */
 	public function get_name() {
-		return 'appconnect-form';
+		return 'agenekt-form';
 	}
 
 	/** @return string */
@@ -34,7 +34,7 @@ class AppConnect_Elementor_Form extends AppConnect_Elementor_Base {
 
 	/** @return string[] */
 	public function get_keywords() {
-		return array( 'form', 'lead', 'appconnect' );
+		return array( 'form', 'lead', 'agenekt' );
 	}
 
 	/** Controls. */
@@ -62,7 +62,7 @@ class AppConnect_Elementor_Form extends AppConnect_Elementor_Base {
 	/** Output. */
 	protected function render() {
 		$s = $this->get_settings_for_display();
-		$html = AppConnect_Embeds::render_form(
+		$html = Agenekt_Embeds::render_form(
 			array(
 				'form'   => $this->picked( $s, 'form' ),
 				'mode'   => $s['mode'],
@@ -76,11 +76,11 @@ class AppConnect_Elementor_Form extends AppConnect_Elementor_Base {
 /**
  * Page embed widget (funnel, store, webinar, survey, quiz, booking).
  */
-class AppConnect_Elementor_Embed extends AppConnect_Elementor_Base {
+class Agenekt_Elementor_Embed extends Agenekt_Elementor_Base {
 
 	/** @return string */
 	public function get_name() {
-		return 'appconnect-embed';
+		return 'agenekt-embed';
 	}
 
 	/** @return string */
@@ -95,13 +95,13 @@ class AppConnect_Elementor_Embed extends AppConnect_Elementor_Base {
 
 	/** @return string[] */
 	public function get_keywords() {
-		return array( 'funnel', 'store', 'webinar', 'survey', 'quiz', 'booking', 'appconnect' );
+		return array( 'funnel', 'store', 'webinar', 'survey', 'quiz', 'booking', 'agenekt' );
 	}
 
 	/** Controls. */
 	protected function register_controls() {
 		$types = array();
-		foreach ( AppConnect_Embeds::page_types() as $key => $type ) {
+		foreach ( Agenekt_Embeds::page_types() as $key => $type ) {
 			$types[ $key ] = $type['label'];
 		}
 		$this->start_controls_section( 'content', array( 'label' => esc_html__( 'What to embed', 'agenekt' ) ) );
@@ -137,7 +137,7 @@ class AppConnect_Elementor_Embed extends AppConnect_Elementor_Base {
 	/** Output. */
 	protected function render() {
 		$s = $this->get_settings_for_display();
-		$html = AppConnect_Embeds::render_embed(
+		$html = Agenekt_Embeds::render_embed(
 			array(
 				'type'   => $s['type'],
 				'url'    => $this->picked( $s, 'url', (string) $s['type'] ),
@@ -152,11 +152,11 @@ class AppConnect_Elementor_Embed extends AppConnect_Elementor_Base {
 /**
  * Inline chat widget.
  */
-class AppConnect_Elementor_Chat extends AppConnect_Elementor_Base {
+class Agenekt_Elementor_Chat extends Agenekt_Elementor_Base {
 
 	/** @return string */
 	public function get_name() {
-		return 'appconnect-chat';
+		return 'agenekt-chat';
 	}
 
 	/** @return string */
@@ -171,7 +171,7 @@ class AppConnect_Elementor_Chat extends AppConnect_Elementor_Base {
 
 	/** @return string[] */
 	public function get_keywords() {
-		return array( 'chat', 'support', 'ai', 'appconnect' );
+		return array( 'chat', 'support', 'ai', 'agenekt' );
 	}
 
 	/** Controls. */
@@ -195,10 +195,10 @@ class AppConnect_Elementor_Chat extends AppConnect_Elementor_Base {
 	protected function render() {
 		$s = $this->get_settings_for_display();
 		if ( \Elementor\Plugin::$instance->editor->is_edit_mode() ) {
-			echo AppConnect_Embeds::editor_notice( esc_html__( 'the chat appears here on the live page.', 'agenekt' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in editor_notice().
+			echo Agenekt_Embeds::editor_notice( esc_html__( 'the chat appears here on the live page.', 'agenekt' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in editor_notice().
 			return;
 		}
-		$html = AppConnect_Chat::render_inline(
+		$html = Agenekt_Chat::render_inline(
 			array(
 				'widget' => $this->picked( $s, 'widget' ),
 				'height' => $s['height'],
@@ -211,11 +211,11 @@ class AppConnect_Elementor_Chat extends AppConnect_Elementor_Base {
 /**
  * QR code widget.
  */
-class AppConnect_Elementor_QR extends AppConnect_Elementor_Base {
+class Agenekt_Elementor_QR extends Agenekt_Elementor_Base {
 
 	/** @return string */
 	public function get_name() {
-		return 'appconnect-qr';
+		return 'agenekt-qr';
 	}
 
 	/** @return string */
@@ -230,12 +230,12 @@ class AppConnect_Elementor_QR extends AppConnect_Elementor_Base {
 
 	/** @return string[] */
 	public function get_keywords() {
-		return array( 'qr', 'code', 'scan', 'appconnect' );
+		return array( 'qr', 'code', 'scan', 'agenekt' );
 	}
 
 	/** @return string[] */
 	public function get_script_depends() {
-		return array( 'appconnect-qr' );
+		return array( 'agenekt-qr' );
 	}
 
 	/** Controls. */
@@ -276,7 +276,7 @@ class AppConnect_Elementor_QR extends AppConnect_Elementor_Base {
 	/** Output. */
 	protected function render() {
 		$s = $this->get_settings_for_display();
-		$html = AppConnect_Embeds::render_qr(
+		$html = Agenekt_Embeds::render_qr(
 			array(
 				'url'      => $s['url'],
 				'size'     => $s['size'],
@@ -292,11 +292,11 @@ class AppConnect_Elementor_QR extends AppConnect_Elementor_Base {
 /**
  * Support request form widget.
  */
-class AppConnect_Elementor_Support extends AppConnect_Elementor_Base {
+class Agenekt_Elementor_Support extends Agenekt_Elementor_Base {
 
 	/** @return string */
 	public function get_name() {
-		return 'appconnect-support';
+		return 'agenekt-support';
 	}
 
 	/** @return string */
@@ -311,7 +311,7 @@ class AppConnect_Elementor_Support extends AppConnect_Elementor_Base {
 
 	/** @return string[] */
 	public function get_keywords() {
-		return array( 'support', 'ticket', 'help', 'contact', 'appconnect' );
+		return array( 'support', 'ticket', 'help', 'contact', 'agenekt' );
 	}
 
 	/** Controls. */
@@ -339,7 +339,7 @@ class AppConnect_Elementor_Support extends AppConnect_Elementor_Base {
 	/** Output. */
 	protected function render() {
 		$s = $this->get_settings_for_display();
-		$html = AppConnect_Support::render_support(
+		$html = Agenekt_Support::render_support(
 			array(
 				'title'   => $s['title'],
 				'button'  => $s['button'],
@@ -354,11 +354,11 @@ class AppConnect_Elementor_Support extends AppConnect_Elementor_Base {
 /**
  * Reviews widget.
  */
-class AppConnect_Elementor_Reviews extends AppConnect_Elementor_Base {
+class Agenekt_Elementor_Reviews extends Agenekt_Elementor_Base {
 
 	/** @return string */
 	public function get_name() {
-		return 'appconnect-reviews';
+		return 'agenekt-reviews';
 	}
 
 	/** @return string */
@@ -373,7 +373,7 @@ class AppConnect_Elementor_Reviews extends AppConnect_Elementor_Base {
 
 	/** @return string[] */
 	public function get_keywords() {
-		return array( 'reviews', 'testimonials', 'rating', 'stars', 'appconnect' );
+		return array( 'reviews', 'testimonials', 'rating', 'stars', 'agenekt' );
 	}
 
 	/** Controls. */
@@ -386,9 +386,9 @@ class AppConnect_Elementor_Reviews extends AppConnect_Elementor_Base {
 	/** Output. */
 	protected function render() {
 		if ( \Elementor\Plugin::$instance->editor->is_edit_mode() ) {
-			echo AppConnect_Embeds::editor_notice( esc_html__( 'your reviews appear here on the live page.', 'agenekt' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in editor_notice().
+			echo Agenekt_Embeds::editor_notice( esc_html__( 'your reviews appear here on the live page.', 'agenekt' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in editor_notice().
 			return;
 		}
-		echo AppConnect_Support::render_reviews( array( 'widget' => $this->picked( $this->get_settings_for_display(), 'widget' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the renderer.
+		echo Agenekt_Support::render_reviews( array( 'widget' => $this->picked( $this->get_settings_for_display(), 'widget' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the renderer.
 	}
 }

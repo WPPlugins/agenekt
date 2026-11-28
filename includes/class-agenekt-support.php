@@ -3,13 +3,13 @@
  * The support request form and the reviews widget, plus the REST routes the
  * editors and the form use.
  *
- * - [appconnect_support] / Support form block: a ticket in the workspace's
+ * - [agenekt_support] / Support form block: a ticket in the workspace's
  *   Support Hub. The visitor posts to THIS site, which forwards the request
  *   with the site key, so no key or app address appears in the page.
- * - [appconnect_reviews widget="rw_…"] / Reviews block: the workspace's
+ * - [agenekt_reviews widget="rw_…"] / Reviews block: the workspace's
  *   review widget (read-only public key, safe in page source).
  *
- * @package AppConnect
+ * @package Agenekt
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Support form, reviews widget and REST routes.
  */
-class AppConnect_Support {
+class Agenekt_Support {
 
 	const PER_MINUTE = 3;
 
@@ -27,8 +27,8 @@ class AppConnect_Support {
 	 * Hooks.
 	 */
 	public static function init() {
-		add_shortcode( 'appconnect_support', array( __CLASS__, 'shortcode_support' ) );
-		add_shortcode( 'appconnect_reviews', array( __CLASS__, 'shortcode_reviews' ) );
+		Agenekt_Embeds::add_shortcode( 'support', array( __CLASS__, 'shortcode_support' ) );
+		Agenekt_Embeds::add_shortcode( 'reviews', array( __CLASS__, 'shortcode_reviews' ) );
 		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register_assets' ) );
 	}
@@ -37,7 +37,7 @@ class AppConnect_Support {
 	 * Register (not enqueue) the front-end script; it loads only where a form is.
 	 */
 	public static function register_assets() {
-		wp_register_script( 'appconnect-support', APPCONNECT_URL . 'assets/js/appconnect-support.js', array(), APPCONNECT_VERSION, true );
+		wp_register_script( 'agenekt-support', AGENEKT_URL . 'assets/js/agenekt-support.js', array(), AGENEKT_VERSION, true );
 	}
 
 	/**
@@ -45,7 +45,7 @@ class AppConnect_Support {
 	 */
 	public static function routes() {
 		register_rest_route(
-			'appconnect/v1',
+			'agenekt/v1',
 			'/support',
 			array(
 				'methods'             => 'POST',
@@ -54,7 +54,7 @@ class AppConnect_Support {
 			)
 		);
 		register_rest_route(
-			'appconnect/v1',
+			'agenekt/v1',
 			'/manifest',
 			array(
 				'methods'             => 'GET',
@@ -79,14 +79,14 @@ class AppConnect_Support {
 	 * @return WP_REST_Response
 	 */
 	public static function manifest( $request ) {
-		if ( ! AppConnect_Connection::is_connected() ) {
+		if ( ! Agenekt_Connection::is_connected() ) {
 			return new WP_REST_Response( array( 'connected' => false ), 200 );
 		}
-		$manifest = AppConnect_Connection::manifest( (bool) $request->get_param( 'refresh' ) );
+		$manifest = Agenekt_Connection::manifest( (bool) $request->get_param( 'refresh' ) );
 		return new WP_REST_Response(
 			array(
 				'connected' => true,
-				'workspace' => AppConnect_Connection::workspace(),
+				'workspace' => Agenekt_Connection::workspace(),
 				'modules'   => isset( $manifest['modules'] ) ? $manifest['modules'] : array(),
 				'items'     => isset( $manifest['items'] ) ? $manifest['items'] : array(),
 			),
@@ -120,14 +120,14 @@ class AppConnect_Support {
 		}
 
 		$ip     = self::visitor_ip();
-		$bucket = 'appconnect_sup_' . md5( $ip );
+		$bucket = 'agenekt_sup_' . md5( $ip );
 		$count  = (int) get_transient( $bucket );
 		if ( $count >= self::PER_MINUTE ) {
 			return new WP_REST_Response( array( 'ok' => false, 'error' => __( 'Too many requests. Wait a minute and try again.', 'agenekt' ) ), 429 ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound
 		}
 		set_transient( $bucket, $count + 1, MINUTE_IN_SECONDS );
 
-		if ( ! AppConnect_Connection::is_connected() ) {
+		if ( ! Agenekt_Connection::is_connected() ) {
 			return new WP_REST_Response( array( 'ok' => false, 'error' => __( 'Support requests are not available right now. Please email us instead.', 'agenekt' ) ), 503 ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound
 		}
 
@@ -146,7 +146,7 @@ class AppConnect_Support {
 			'visitorIp' => $ip,
 		);
 
-		$res = AppConnect_Connection::request( 'POST', '/support-tickets', $body );
+		$res = Agenekt_Connection::request( 'POST', '/support-tickets', $body );
 		if ( ! $res['ok'] ) {
 			$status = $res['status'] >= 400 && $res['status'] < 500 ? $res['status'] : 503;
 			$error  = 400 === $res['status'] && '' !== $res['error'] ? $res['error'] : __( 'Your request could not be sent just now. Please try again in a moment.', 'agenekt' );
@@ -176,66 +176,66 @@ class AppConnect_Support {
 				'company' => '0',
 			),
 			(array) $atts,
-			'appconnect_support'
+			'agenekt_support'
 		);
-		if ( ! AppConnect_Connection::is_connected() ) {
-			return current_user_can( 'manage_options' ) ? AppConnect_Embeds::editor_notice( __( 'connect this site on the AppConnect settings screen to receive support requests.', 'agenekt' ) ) : '';
+		if ( ! Agenekt_Connection::is_connected() ) {
+			return current_user_can( 'manage_options' ) ? Agenekt_Embeds::editor_notice( __( 'connect this site on the Agenekt settings screen to receive support requests.', 'agenekt' ) ) : '';
 		}
-		wp_enqueue_script( 'appconnect-support' );
-		wp_enqueue_style( 'appconnect' );
+		wp_enqueue_script( 'agenekt-support' );
+		wp_enqueue_style( 'agenekt' );
 		wp_localize_script(
-			'appconnect-support',
-			'AppConnectSupport',
+			'agenekt-support',
+			'AgenektSupport',
 			array(
-				'endpoint' => esc_url_raw( rest_url( 'appconnect/v1/support' ) ),
+				'endpoint' => esc_url_raw( rest_url( 'agenekt/v1/support' ) ),
 				/* translators: %s: ticket reference, e.g. TICK-1A2B3C. */
 				'sent'     => __( 'Thank you — your request was received. Your reference is %s. We have emailed you a copy.', 'agenekt' ),
 				'error'    => __( 'Your request could not be sent. Please try again.', 'agenekt' ),
 				'sending'  => __( 'Sending…', 'agenekt' ),
 			)
 		);
-		$id = 'appconnect-support-' . wp_unique_id();
+		$id = 'agenekt-support-' . wp_unique_id();
 		ob_start();
 		?>
-		<form class="appconnect-support" id="<?php echo esc_attr( $id ); ?>" novalidate>
+		<form class="agenekt-support" id="<?php echo esc_attr( $id ); ?>" novalidate>
 			<?php if ( '' !== $a['title'] ) : ?>
-				<h3 class="appconnect-support__title"><?php echo esc_html( $a['title'] ); ?></h3>
+				<h3 class="agenekt-support__title"><?php echo esc_html( $a['title'] ); ?></h3>
 			<?php endif; ?>
-			<p class="appconnect-support__row">
+			<p class="agenekt-support__row">
 				<label for="<?php echo esc_attr( $id ); ?>-name"><?php esc_html_e( 'Your name', 'agenekt' ); ?> *</label>
 				<input type="text" id="<?php echo esc_attr( $id ); ?>-name" name="name" required autocomplete="name" maxlength="200" />
 			</p>
-			<p class="appconnect-support__row">
+			<p class="agenekt-support__row">
 				<label for="<?php echo esc_attr( $id ); ?>-email"><?php esc_html_e( 'Email', 'agenekt' ); ?> *</label>
 				<input type="email" id="<?php echo esc_attr( $id ); ?>-email" name="email" required autocomplete="email" maxlength="254" />
 			</p>
 			<?php if ( '1' === (string) $a['phone'] ) : ?>
-				<p class="appconnect-support__row">
+				<p class="agenekt-support__row">
 					<label for="<?php echo esc_attr( $id ); ?>-phone"><?php esc_html_e( 'Phone', 'agenekt' ); ?></label>
 					<input type="tel" id="<?php echo esc_attr( $id ); ?>-phone" name="phone" autocomplete="tel" maxlength="50" />
 				</p>
 			<?php endif; ?>
 			<?php if ( '1' === (string) $a['company'] ) : ?>
-				<p class="appconnect-support__row">
+				<p class="agenekt-support__row">
 					<label for="<?php echo esc_attr( $id ); ?>-company"><?php esc_html_e( 'Company', 'agenekt' ); ?></label>
 					<input type="text" id="<?php echo esc_attr( $id ); ?>-company" name="company" autocomplete="organization" maxlength="200" />
 				</p>
 			<?php endif; ?>
-			<p class="appconnect-support__row">
+			<p class="agenekt-support__row">
 				<label for="<?php echo esc_attr( $id ); ?>-subject"><?php esc_html_e( 'Subject', 'agenekt' ); ?></label>
 				<input type="text" id="<?php echo esc_attr( $id ); ?>-subject" name="subject" maxlength="200" />
 			</p>
-			<p class="appconnect-support__row">
+			<p class="agenekt-support__row">
 				<label for="<?php echo esc_attr( $id ); ?>-message"><?php esc_html_e( 'How can we help?', 'agenekt' ); ?> *</label>
 				<textarea id="<?php echo esc_attr( $id ); ?>-message" name="message" rows="6" required maxlength="5000"></textarea>
 			</p>
-			<p class="appconnect-hp" aria-hidden="true">
+			<p class="agenekt-hp" aria-hidden="true">
 				<label><?php esc_html_e( 'Leave this empty', 'agenekt' ); ?> <input type="text" name="website_url" tabindex="-1" autocomplete="off" /></label>
 			</p>
-			<p class="appconnect-support__actions">
-				<button type="submit" class="appconnect-support__button"><?php echo esc_html( $a['button'] ); ?></button>
+			<p class="agenekt-support__actions">
+				<button type="submit" class="agenekt-support__button"><?php echo esc_html( $a['button'] ); ?></button>
 			</p>
-			<div class="appconnect-support__status" role="status" aria-live="polite"></div>
+			<div class="agenekt-support__status" role="status" aria-live="polite"></div>
 		</form>
 		<?php
 		return (string) ob_get_clean();
@@ -258,16 +258,16 @@ class AppConnect_Support {
 	 * @return string
 	 */
 	public static function render_reviews( $atts ) {
-		$a      = shortcode_atts( array( 'widget' => '' ), (array) $atts, 'appconnect_reviews' );
-		$widget = AppConnect_Settings::token( $a['widget'] );
+		$a      = shortcode_atts( array( 'widget' => '' ), (array) $atts, 'agenekt_reviews' );
+		$widget = Agenekt_Settings::token( $a['widget'] );
 		if ( 0 !== strpos( $widget, 'rw_' ) ) {
-			return current_user_can( 'edit_posts' ) ? AppConnect_Embeds::editor_notice( __( 'choose a reviews widget.', 'agenekt' ) ) : '';
+			return current_user_can( 'edit_posts' ) ? Agenekt_Embeds::editor_notice( __( 'choose a reviews widget.', 'agenekt' ) ) : '';
 		}
 		if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) {
-			return AppConnect_Embeds::editor_notice( __( 'your reviews appear here on the live page.', 'agenekt' ) );
+			return Agenekt_Embeds::editor_notice( __( 'your reviews appear here on the live page.', 'agenekt' ) );
 		}
-		wp_enqueue_script( 'appconnect-reviews', AppConnect_Settings::app_url() . '/widgets/appconnect-reviews.js', array(), APPCONNECT_VERSION, array( 'in_footer' => true, 'strategy' => 'async' ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound
-		return '<div class="appconnect-reviews" data-appconnect-reviews="' . esc_attr( $widget ) . '"></div>';
+		wp_enqueue_script( 'agenekt-reviews', Agenekt_Settings::app_url() . '/widgets/agenekt-reviews.js', array(), AGENEKT_VERSION, array( 'in_footer' => true, 'strategy' => 'async' ) ); // phpcs:ignore WordPress.Arrays.ArrayDeclarationSpacing.AssociativeArrayFound
+		return '<div class="agenekt-reviews" data-agenekt-reviews="' . esc_attr( $widget ) . '"></div>';
 	}
 
 	/**

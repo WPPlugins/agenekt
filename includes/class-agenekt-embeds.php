@@ -5,7 +5,7 @@
  * widget calls the render functions here, so all three always produce
  * the same markup.
  *
- * @package AppConnect
+ * @package Agenekt
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Embed renderers and shortcodes.
  */
-class AppConnect_Embeds {
+class Agenekt_Embeds {
 
 	/**
 	 * Form script handles waiting to be printed, with their data attributes.
@@ -65,25 +65,35 @@ class AppConnect_Embeds {
 	/**
 	 * Hooks.
 	 */
+	/**
+	 * Register a shortcode as agenekt_{name}.
+	 *
+	 * @param string   $name     Shortcode name without prefix.
+	 * @param callable $callback Renderer.
+	 */
+	public static function add_shortcode( $name, $callback ) {
+		add_shortcode( 'agenekt_' . $name, $callback );
+	}
+
 	public static function init() {
 		add_action( 'init', array( __CLASS__, 'register_assets' ) );
 		add_filter( 'script_loader_tag', array( __CLASS__, 'form_script_attributes' ), 10, 2 );
 
-		add_shortcode( 'appconnect_form', array( __CLASS__, 'shortcode_form' ) );
-		add_shortcode( 'appconnect_embed', array( __CLASS__, 'shortcode_embed' ) );
-		add_shortcode( 'appconnect_qr', array( __CLASS__, 'shortcode_qr' ) );
+		self::add_shortcode( 'form', array( __CLASS__, 'shortcode_form' ) );
+		self::add_shortcode( 'embed', array( __CLASS__, 'shortcode_embed' ) );
+		self::add_shortcode( 'qr', array( __CLASS__, 'shortcode_qr' ) );
 
 		// One-word aliases, so a shortcode reads like what it embeds.
 		foreach ( array( 'funnel', 'store', 'webinar', 'survey', 'quiz', 'booking' ) as $type ) {
 			if ( 'page' === $type ) {
 				continue;
 			}
-			add_shortcode(
-				'appconnect_' . $type,
+			self::add_shortcode(
+				$type,
 				function ( $atts ) use ( $type ) {
 					$atts         = is_array( $atts ) ? $atts : array();
 					$atts['type'] = $type;
-					return AppConnect_Embeds::shortcode_embed( $atts );
+					return Agenekt_Embeds::shortcode_embed( $atts );
 				}
 			);
 		}
@@ -94,19 +104,19 @@ class AppConnect_Embeds {
 	 * the embeds that need them, so pages without an embed load nothing.
 	 */
 	public static function register_assets() {
-		wp_register_style( 'appconnect', APPCONNECT_URL . 'assets/css/appconnect.css', array(), APPCONNECT_VERSION );
+		wp_register_style( 'agenekt', AGENEKT_URL . 'assets/css/agenekt.css', array(), AGENEKT_VERSION );
 		wp_register_script(
-			'appconnect-frame',
-			APPCONNECT_URL . 'assets/js/appconnect-frame.js',
+			'agenekt-frame',
+			AGENEKT_URL . 'assets/js/agenekt-frame.js',
 			array(),
-			APPCONNECT_VERSION,
+			AGENEKT_VERSION,
 			array(
 				'in_footer' => true,
 				'strategy'  => 'defer',
 			)
 		);
-		wp_register_script( 'appconnect-qrcode-lib', APPCONNECT_URL . 'assets/js/vendor/qrcode.js', array(), '1.4.4', true );
-		wp_register_script( 'appconnect-qr', APPCONNECT_URL . 'assets/js/appconnect-qr.js', array( 'appconnect-qrcode-lib' ), APPCONNECT_VERSION, true );
+		wp_register_script( 'agenekt-qrcode-lib', AGENEKT_URL . 'assets/js/vendor/qrcode.js', array(), '1.4.4', true );
+		wp_register_script( 'agenekt-qr', AGENEKT_URL . 'assets/js/agenekt-qr.js', array( 'agenekt-qrcode-lib' ), AGENEKT_VERSION, true );
 	}
 
 	/**
@@ -114,7 +124,7 @@ class AppConnect_Embeds {
 	 * wp_enqueue_scripts (for example inside the block editor preview).
 	 */
 	private static function ensure_registered() {
-		if ( ! wp_script_is( 'appconnect-frame', 'registered' ) ) {
+		if ( ! wp_script_is( 'agenekt-frame', 'registered' ) ) {
 			self::register_assets();
 		}
 	}
@@ -129,7 +139,7 @@ class AppConnect_Embeds {
 		if ( ! current_user_can( 'edit_posts' ) ) {
 			return '';
 		}
-		return '<div class="appconnect-notice">' . esc_html( AppConnect_Settings::brand_name() . ': ' . $message ) . '</div>';
+		return '<div class="agenekt-notice">' . esc_html( Agenekt_Settings::brand_name() . ': ' . $message ) . '</div>';
 	}
 
 	/**
@@ -144,14 +154,14 @@ class AppConnect_Embeds {
 			return '';
 		}
 		if ( 0 === strpos( $value, '/' ) && 0 !== strpos( $value, '//' ) ) {
-			$value = AppConnect_Settings::app_url() . $value;
+			$value = Agenekt_Settings::app_url() . $value;
 		}
 		$url = esc_url_raw( $value, array( 'https' ) );
 		if ( '' === $url ) {
 			return '';
 		}
 		$host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
-		if ( '' === $host || ! in_array( $host, AppConnect_Settings::allowed_hosts(), true ) ) {
+		if ( '' === $host || ! in_array( $host, Agenekt_Settings::allowed_hosts(), true ) ) {
 			return '';
 		}
 		return $url;
@@ -191,8 +201,8 @@ class AppConnect_Embeds {
 	 */
 	private static function frame( $src, $title, $h, $allow, $class ) {
 		self::ensure_registered();
-		wp_enqueue_style( 'appconnect' );
-		wp_enqueue_script( 'appconnect-frame' );
+		wp_enqueue_style( 'agenekt' );
+		wp_enqueue_script( 'agenekt-frame' );
 
 		$origin = wp_parse_url( $src, PHP_URL_SCHEME ) . '://' . wp_parse_url( $src, PHP_URL_HOST );
 		$port   = wp_parse_url( $src, PHP_URL_PORT );
@@ -201,7 +211,7 @@ class AppConnect_Embeds {
 		}
 
 		return sprintf(
-			'<div class="appconnect-embed %1$s"><iframe class="appconnect-frame" src="%2$s" title="%3$s" loading="lazy" allow="%4$s" style="height:%5$dpx" data-appconnect-origin="%6$s" data-appconnect-auto="%7$s" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>',
+			'<div class="agenekt-embed %1$s"><iframe class="agenekt-frame" src="%2$s" title="%3$s" loading="lazy" allow="%4$s" style="height:%5$dpx" data-agenekt-origin="%6$s" data-agenekt-auto="%7$s" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>',
 			esc_attr( $class ),
 			esc_url( $src ),
 			esc_attr( $title ),
@@ -273,9 +283,9 @@ class AppConnect_Embeds {
 			)
 		);
 
-		$form      = AppConnect_Settings::slug( $args['form'] );
+		$form      = Agenekt_Settings::slug( $args['form'] );
 		$lang      = self::page_language( $args['lang'] );
-		$workspace = AppConnect_Settings::slug( $args['workspace'] ? $args['workspace'] : AppConnect_Settings::get( 'workspace' ) );
+		$workspace = Agenekt_Settings::slug( $args['workspace'] ? $args['workspace'] : Agenekt_Settings::get( 'workspace' ) );
 
 		if ( '' === $form ) {
 			return self::editor_notice( __( 'choose a form to show here.', 'agenekt' ) );
@@ -285,7 +295,7 @@ class AppConnect_Embeds {
 		}
 
 		$mode = in_array( $args['mode'], array( 'inline', 'popup', 'slide', 'button' ), true ) ? $args['mode'] : 'inline';
-		$app  = AppConnect_Settings::app_url();
+		$app  = Agenekt_Settings::app_url();
 
 		// Inline forms are an iframe placed exactly where the block is.
 		if ( 'inline' === $mode ) {
@@ -293,7 +303,7 @@ class AppConnect_Embeds {
 			if ( '' !== $lang ) {
 				$src .= '&lang=' . rawurlencode( $lang );
 			}
-			return self::frame( $src, __( 'Form', 'agenekt' ), self::height( $args['height'], 640 ), 'clipboard-write', 'appconnect-embed--form' );
+			return self::frame( $src, __( 'Form', 'agenekt' ), self::height( $args['height'], 640 ), 'clipboard-write', 'agenekt-embed--form' );
 		}
 
 		// Popups, slide-ins and launcher buttons use the app's own embed
@@ -326,7 +336,7 @@ class AppConnect_Embeds {
 			$attrs['data-color'] = $color;
 		}
 
-		$handle = 'appconnect-form-' . substr( md5( $workspace . '/' . $form . '/' . $mode . '/' . $lang ), 0, 10 );
+		$handle = 'agenekt-form-' . substr( md5( $workspace . '/' . $form . '/' . $mode . '/' . $lang ), 0, 10 );
 		if ( ! isset( self::$form_scripts[ $handle ] ) ) {
 			self::$form_scripts[ $handle ] = $attrs;
 			wp_enqueue_script(
@@ -372,7 +382,7 @@ class AppConnect_Embeds {
 	}
 
 	/**
-	 * [appconnect_form form="contact" mode="inline|popup|slide|button"]
+	 * [agenekt_form form="contact" mode="inline|popup|slide|button"]
 	 *
 	 * @param array $atts Attributes.
 	 * @return string
@@ -394,7 +404,7 @@ class AppConnect_Embeds {
 					'lang'      => '',
 				),
 				$atts,
-				'appconnect_form'
+				'agenekt_form'
 			)
 		);
 	}
@@ -433,11 +443,11 @@ class AppConnect_Embeds {
 		}
 
 		$title = '' !== $args['title'] ? sanitize_text_field( $args['title'] ) : $types[ $type ]['label'];
-		return self::frame( $src, $title, self::height( $args['height'], 800 ), $types[ $type ]['allow'], 'appconnect-embed--' . $type );
+		return self::frame( $src, $title, self::height( $args['height'], 800 ), $types[ $type ]['allow'], 'agenekt-embed--' . $type );
 	}
 
 	/**
-	 * [appconnect_embed type="survey" url="https://…" height="auto"]
+	 * [agenekt_embed type="survey" url="https://…" height="auto"]
 	 *
 	 * @param array $atts Attributes.
 	 * @return string
@@ -452,7 +462,7 @@ class AppConnect_Embeds {
 					'title'  => '',
 				),
 				$atts,
-				'appconnect_embed'
+				'agenekt_embed'
 			)
 		);
 	}
@@ -490,8 +500,8 @@ class AppConnect_Embeds {
 		}
 
 		self::ensure_registered();
-		wp_enqueue_style( 'appconnect' );
-		wp_enqueue_script( 'appconnect-qr' );
+		wp_enqueue_style( 'agenekt' );
+		wp_enqueue_script( 'agenekt-qr' );
 
 		$size  = max( 64, min( 1024, absint( $args['size'] ) ) );
 		$color = sanitize_hex_color( $args['color'] );
@@ -499,9 +509,9 @@ class AppConnect_Embeds {
 		$label = sanitize_text_field( $args['label'] );
 		$dl    = filter_var( $args['download'], FILTER_VALIDATE_BOOLEAN );
 
-		$html  = '<figure class="appconnect-qr" style="width:' . (int) $size . 'px">';
+		$html  = '<figure class="agenekt-qr" style="width:' . (int) $size . 'px">';
 		$html .= sprintf(
-			'<div class="appconnect-qr__code" role="img" aria-label="%1$s" data-text="%2$s" data-size="%3$d" data-color="%4$s" data-bg="%5$s"></div>',
+			'<div class="agenekt-qr__code" role="img" aria-label="%1$s" data-text="%2$s" data-size="%3$d" data-color="%4$s" data-bg="%5$s"></div>',
 			/* translators: %s: link encoded in the QR code. */
 			esc_attr( sprintf( __( 'QR code for %s', 'agenekt' ), $text ) ),
 			esc_attr( $text ),
@@ -510,17 +520,17 @@ class AppConnect_Embeds {
 			esc_attr( $bg ? $bg : '#FFFFFF' )
 		);
 		if ( '' !== $label ) {
-			$html .= '<figcaption class="appconnect-qr__label">' . esc_html( $label ) . '</figcaption>';
+			$html .= '<figcaption class="agenekt-qr__label">' . esc_html( $label ) . '</figcaption>';
 		}
 		if ( $dl ) {
-			$html .= '<a class="appconnect-qr__download" href="#" download="qr-code.svg">' . esc_html__( 'Download QR code', 'agenekt' ) . '</a>';
+			$html .= '<a class="agenekt-qr__download" href="#" download="qr-code.svg">' . esc_html__( 'Download QR code', 'agenekt' ) . '</a>';
 		}
 		$html .= '</figure>';
 		return $html;
 	}
 
 	/**
-	 * [appconnect_qr url="" size="200" label="Scan me" download="1"]
+	 * [agenekt_qr url="" size="200" label="Scan me" download="1"]
 	 *
 	 * @param array $atts Attributes.
 	 * @return string
@@ -537,7 +547,7 @@ class AppConnect_Embeds {
 					'download'   => 0,
 				),
 				$atts,
-				'appconnect_qr'
+				'agenekt_qr'
 			)
 		);
 	}

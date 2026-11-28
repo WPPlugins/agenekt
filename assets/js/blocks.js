@@ -1,5 +1,5 @@
 /**
- * AppConnect blocks for the block editor. Plain ES5 with the wp globals,
+ * Agenekt blocks for the block editor. Plain ES5 with the wp globals,
  * so the plugin needs no build step.
  */
 ( function ( wp, cfg ) {
@@ -53,7 +53,7 @@
 	var manifestPromise = null;
 	function loadManifest( refresh ) {
 		if ( ! manifestPromise || refresh ) {
-			manifestPromise = wp.apiFetch( { path: '/appconnect/v1/manifest' + ( refresh ? '?refresh=1' : '' ) } )
+			manifestPromise = wp.apiFetch( { path: '/agenekt/v1/manifest' + ( refresh ? '?refresh=1' : '' ) } )
 				.catch( function () { return { connected: false }; } );
 		}
 		return manifestPromise;
@@ -118,12 +118,12 @@
 	var KIND_FOR_TYPE = { funnel: 'funnels', store: 'stores', webinar: 'webinars', survey: 'surveys', quiz: 'quizzes', booking: 'calendars' };
 
 	/* Form ---------------------------------------------------------------- */
-	registerBlockType( 'appconnect/form', {
+	registerBlockType( 'agenekt/form', {
 		apiVersion: 3,
 		title: __( 'Form', 'agenekt' ) + ' (' + brand + ')',
 		description: __( 'Show a form from your workspace.', 'agenekt' ),
 		icon: icon,
-		category: 'appconnect',
+		category: 'agenekt',
 		keywords: [ 'form', 'lead', 'contact' ],
 		edit: function ( props ) {
 			var a = props.attributes;
@@ -147,7 +147,7 @@
 					} ),
 					text( __( 'Height', 'agenekt' ), a.height, function ( v ) { set( { height: v } ); }, heightHelp ),
 				] ) ),
-				preview( 'appconnect/form', a ),
+				preview( 'agenekt/form', a ),
 			];
 		},
 		save: function () { return null; },
@@ -162,12 +162,12 @@
 		return ( cfg && cfg.types && cfg.types[ type ] ) || type;
 	}
 
-	registerBlockType( 'appconnect/embed', {
+	registerBlockType( 'agenekt/embed', {
 		apiVersion: 3,
 		title: __( 'Funnel, store, webinar, survey or quiz', 'agenekt' ) + ' (' + brand + ')',
 		description: __( 'Embed a page from your workspace.', 'agenekt' ),
 		icon: icon,
-		category: 'appconnect',
+		category: 'agenekt',
 		keywords: [ 'funnel', 'store', 'webinar', 'survey', 'quiz', 'booking' ],
 		edit: function ( props ) {
 			var a = props.attributes;
@@ -185,19 +185,19 @@
 					text( __( 'Height', 'agenekt' ), a.height, function ( v ) { set( { height: v } ); }, heightHelp ),
 					text( __( 'Accessible title', 'agenekt' ), a.title, function ( v ) { set( { title: v } ); } ),
 				] ) ),
-				preview( 'appconnect/embed', a ),
+				preview( 'agenekt/embed', a ),
 			];
 		},
 		save: function () { return null; },
 	} );
 
 	/* Inline chat ---------------------------------------------------------- */
-	registerBlockType( 'appconnect/chat', {
+	registerBlockType( 'agenekt/chat', {
 		apiVersion: 3,
 		title: __( 'Chat (inline)', 'agenekt' ) + ' (' + brand + ')',
 		description: __( 'Show the chat inside the page instead of the floating button.', 'agenekt' ),
 		icon: icon,
-		category: 'appconnect',
+		category: 'agenekt',
 		keywords: [ 'chat', 'support', 'ai' ],
 		edit: function ( props ) {
 			var a = props.attributes;
@@ -217,12 +217,12 @@
 	} );
 
 	/* QR code -------------------------------------------------------------- */
-	registerBlockType( 'appconnect/qr', {
+	registerBlockType( 'agenekt/qr', {
 		apiVersion: 3,
 		title: __( 'QR code', 'agenekt' ) + ' (' + brand + ')',
 		description: __( 'A QR code for this page or any link.', 'agenekt' ),
 		icon: icon,
-		category: 'appconnect',
+		category: 'agenekt',
 		keywords: [ 'qr', 'code', 'scan' ],
 		edit: function ( props ) {
 			var a = props.attributes;
@@ -243,12 +243,12 @@
 	} );
 
 	/* Support request form ---------------------------------------------------- */
-	registerBlockType( 'appconnect/support', {
+	registerBlockType( 'agenekt/support', {
 		apiVersion: 3,
 		title: __( 'Support request form', 'agenekt' ) + ' (' + brand + ')',
 		description: __( 'Visitors send a request; it arrives as a ticket in your workspace.', 'agenekt' ),
 		icon: icon,
-		category: 'appconnect',
+		category: 'agenekt',
 		keywords: [ 'support', 'ticket', 'help', 'contact' ],
 		edit: function ( props ) {
 			var a = props.attributes;
@@ -260,19 +260,19 @@
 					el( C.ToggleControl, { key: 'p', label: __( 'Ask for a phone number', 'agenekt' ), checked: !! a.phone, onChange: function ( v ) { set( { phone: v } ); } } ),
 					el( C.ToggleControl, { key: 'c', label: __( 'Ask for a company', 'agenekt' ), checked: !! a.company, onChange: function ( v ) { set( { company: v } ); } } ),
 				] ),
-				preview( 'appconnect/support', a ),
+				preview( 'agenekt/support', a ),
 			];
 		},
 		save: function () { return null; },
 	} );
 
 	/* Reviews -------------------------------------------------------------- */
-	registerBlockType( 'appconnect/reviews', {
+	registerBlockType( 'agenekt/reviews', {
 		apiVersion: 3,
 		title: __( 'Reviews', 'agenekt' ) + ' (' + brand + ')',
 		description: __( 'Show your reviews widget.', 'agenekt' ),
 		icon: icon,
-		category: 'appconnect',
+		category: 'agenekt',
 		keywords: [ 'reviews', 'testimonials', 'rating', 'stars' ],
 		edit: function ( props ) {
 			var a = props.attributes;
@@ -283,9 +283,9 @@
 					__( 'Reviews widget', 'agenekt' ), itemsOf( m[ 0 ], 'reviewWidgets', 'id' ), a.widget, function ( v ) { set( { widget: v } ); },
 					__( 'Widget key', 'agenekt' ), __( 'Starts with rw_. Copy it from the reviews widget screen in your workspace.', 'agenekt' ), m[ 0 ], m[ 1 ]
 				) ),
-				preview( 'appconnect/reviews', a ),
+				preview( 'agenekt/reviews', a ),
 			];
 		},
 		save: function () { return null; },
 	} );
-} )( window.wp, window.AppConnectBlocks );
+} )( window.wp, window.AgenektBlocks );

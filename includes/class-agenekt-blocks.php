@@ -3,7 +3,7 @@
  * Block editor (Gutenberg) blocks. Each block is rendered on the server by
  * the same functions the shortcodes use.
  *
- * @package AppConnect
+ * @package Agenekt
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Block registration.
  */
-class AppConnect_Blocks {
+class Agenekt_Blocks {
 
 	/**
 	 * Hooks.
@@ -33,8 +33,8 @@ class AppConnect_Blocks {
 		array_unshift(
 			$categories,
 			array(
-				'slug'  => 'appconnect',
-				'title' => AppConnect_Settings::brand_name(),
+				'slug'  => 'agenekt',
+				'title' => Agenekt_Settings::brand_name(),
 			)
 		);
 		return $categories;
@@ -45,37 +45,37 @@ class AppConnect_Blocks {
 	 */
 	public static function register() {
 		wp_register_script(
-			'appconnect-blocks',
-			APPCONNECT_URL . 'assets/js/blocks.js',
+			'agenekt-blocks',
+			AGENEKT_URL . 'assets/js/blocks.js',
 			array( 'wp-blocks', 'wp-element', 'wp-components', 'wp-block-editor', 'wp-server-side-render', 'wp-i18n', 'wp-api-fetch' ),
-			APPCONNECT_VERSION,
+			AGENEKT_VERSION,
 			true
 		);
 		wp_localize_script(
-			'appconnect-blocks',
-			'AppConnectBlocks',
+			'agenekt-blocks',
+			'AgenektBlocks',
 			array(
-				'brand'     => AppConnect_Settings::brand_name(),
-				'workspace' => AppConnect_Settings::get( 'workspace' ),
-				'connected' => AppConnect_Connection::is_connected(),
+				'brand'     => Agenekt_Settings::brand_name(),
+				'workspace' => Agenekt_Settings::get( 'workspace' ),
+				'connected' => Agenekt_Connection::is_connected(),
 				'types'     => array_map(
 					function ( $t ) {
 						return $t['label'];
 					},
-					AppConnect_Embeds::page_types()
+					Agenekt_Embeds::page_types()
 				),
 			)
 		);
-		wp_set_script_translations( 'appconnect-blocks', 'agenekt', APPCONNECT_DIR . 'languages' );
+		wp_set_script_translations( 'agenekt-blocks', 'agenekt', AGENEKT_DIR . 'languages' );
 
 		$common = array(
-			'editor_script' => 'appconnect-blocks',
-			'style'         => 'appconnect',
-			'category'      => 'appconnect',
+			'editor_script' => 'agenekt-blocks',
+			'style'         => 'agenekt',
+			'category'      => 'agenekt',
 		);
 
 		register_block_type(
-			'appconnect/form',
+			'agenekt/form',
 			$common + array(
 				'attributes'      => array(
 					'form'   => array(
@@ -92,13 +92,13 @@ class AppConnect_Blocks {
 					),
 				),
 				'render_callback' => function ( $a ) {
-					return AppConnect_Embeds::render_form( $a );
+					return Agenekt_Embeds::render_form( $a );
 				},
 			)
 		);
 
 		register_block_type(
-			'appconnect/embed',
+			'agenekt/embed',
 			$common + array(
 				'attributes'      => array(
 					'type'   => array(
@@ -119,13 +119,13 @@ class AppConnect_Blocks {
 					),
 				),
 				'render_callback' => function ( $a ) {
-					return AppConnect_Embeds::render_embed( $a );
+					return Agenekt_Embeds::render_embed( $a );
 				},
 			)
 		);
 
 		register_block_type(
-			'appconnect/chat',
+			'agenekt/chat',
 			$common + array(
 				'attributes'      => array(
 					'widget' => array(
@@ -141,15 +141,15 @@ class AppConnect_Blocks {
 					// The editor preview is a REST request: the chat script only
 					// runs on the live page, so show a hint instead of an empty box.
 					if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) {
-						return AppConnect_Embeds::editor_notice( __( 'the chat appears here on the live page.', 'agenekt' ) );
+						return Agenekt_Embeds::editor_notice( __( 'the chat appears here on the live page.', 'agenekt' ) );
 					}
-					return AppConnect_Chat::render_inline( $a );
+					return Agenekt_Chat::render_inline( $a );
 				},
 			)
 		);
 
 		register_block_type(
-			'appconnect/qr',
+			'agenekt/qr',
 			$common + array(
 				'attributes'      => array(
 					'url'      => array(
@@ -174,13 +174,13 @@ class AppConnect_Blocks {
 					),
 				),
 				'render_callback' => function ( $a ) {
-					return AppConnect_Embeds::render_qr( $a );
+					return Agenekt_Embeds::render_qr( $a );
 				},
 			)
 		);
 
 		register_block_type(
-			'appconnect/support',
+			'agenekt/support',
 			$common + array(
 				'attributes'      => array(
 					'title'   => array(
@@ -203,13 +203,13 @@ class AppConnect_Blocks {
 				'render_callback' => function ( $a ) {
 					$a['phone']   = empty( $a['phone'] ) ? '0' : '1';
 					$a['company'] = empty( $a['company'] ) ? '0' : '1';
-					return AppConnect_Support::render_support( $a );
+					return Agenekt_Support::render_support( $a );
 				},
 			)
 		);
 
 		register_block_type(
-			'appconnect/reviews',
+			'agenekt/reviews',
 			$common + array(
 				'attributes'      => array(
 					'widget' => array(
@@ -218,7 +218,7 @@ class AppConnect_Blocks {
 					),
 				),
 				'render_callback' => function ( $a ) {
-					return AppConnect_Support::render_reviews( $a );
+					return Agenekt_Support::render_reviews( $a );
 				},
 			)
 		);

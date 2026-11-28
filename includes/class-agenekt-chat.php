@@ -2,7 +2,7 @@
 /**
  * Chat widget: site-wide floating launcher, or inline inside a page.
  *
- * @package AppConnect
+ * @package Agenekt
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -12,9 +12,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Chat widget loader.
  */
-class AppConnect_Chat {
+class Agenekt_Chat {
 
-	const HANDLE = 'appconnect-chat';
+	const HANDLE = 'agenekt-chat';
 
 	/**
 	 * Inline container requested on this page, if any.
@@ -27,7 +27,7 @@ class AppConnect_Chat {
 	 * Hooks.
 	 */
 	public static function init() {
-		add_shortcode( 'appconnect_chat', array( __CLASS__, 'shortcode' ) );
+		Agenekt_Embeds::add_shortcode( 'chat', array( __CLASS__, 'shortcode' ) );
 		add_action( 'wp_footer', array( __CLASS__, 'maybe_print' ), 1 );
 	}
 
@@ -40,7 +40,7 @@ class AppConnect_Chat {
 	 * @return bool
 	 */
 	private static function excluded_here() {
-		$list = preg_split( '/[\s,]+/', (string) AppConnect_Settings::get( 'chat_exclude' ) );
+		$list = preg_split( '/[\s,]+/', (string) Agenekt_Settings::get( 'chat_exclude' ) );
 		$list = array_filter( array_map( 'trim', (array) $list ) );
 		if ( empty( $list ) ) {
 			return false;
@@ -68,19 +68,19 @@ class AppConnect_Chat {
 	 * Print the widget config and script in the footer when needed.
 	 */
 	public static function maybe_print() {
-		$site_widget = AppConnect_Settings::get( 'chat_widget' );
-		$site_wide   = AppConnect_Settings::get( 'chat_enabled' ) && '' !== $site_widget && ! self::excluded_here();
+		$site_widget = Agenekt_Settings::get( 'chat_widget' );
+		$site_wide   = Agenekt_Settings::get( 'chat_enabled' ) && '' !== $site_widget && ! self::excluded_here();
 
 		if ( ! self::$inline && ! $site_wide ) {
 			return;
 		}
-		if ( apply_filters( 'appconnect_chat_disabled', false ) ) {
+		if ( apply_filters( 'agenekt_chat_disabled', false ) ) {
 			return;
 		}
 
 		$config = array(
 			'widgetId' => self::$inline ? self::$inline['widget'] : $site_widget,
-			'apiBase'  => AppConnect_Settings::app_url(),
+			'apiBase'  => Agenekt_Settings::app_url(),
 		);
 		if ( self::$inline ) {
 			$config['inline'] = self::$inline['selector'];
@@ -88,7 +88,7 @@ class AppConnect_Chat {
 
 		wp_enqueue_script(
 			self::HANDLE,
-			AppConnect_Settings::app_url() . '/embed/appconnect-chat-widget.js',
+			Agenekt_Settings::app_url() . '/embed/agenekt-chat-widget.js',
 			array(),
 			null, // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- served and versioned by the app.
 			array(
@@ -96,7 +96,7 @@ class AppConnect_Chat {
 				'strategy'  => 'async',
 			)
 		);
-		wp_add_inline_script( self::HANDLE, 'window.AppConnectChat = ' . wp_json_encode( $config ) . ';', 'before' );
+		wp_add_inline_script( self::HANDLE, 'window.AgenektChat = ' . wp_json_encode( $config ) . ';', 'before' );
 	}
 
 	/**
@@ -113,27 +113,27 @@ class AppConnect_Chat {
 				'height' => 600,
 			)
 		);
-		$widget = AppConnect_Settings::token( $args['widget'] ? $args['widget'] : AppConnect_Settings::get( 'chat_widget' ) );
+		$widget = Agenekt_Settings::token( $args['widget'] ? $args['widget'] : Agenekt_Settings::get( 'chat_widget' ) );
 		if ( '' === $widget ) {
-			return AppConnect_Embeds::editor_notice( __( 'add a chat widget ID in the plugin settings or in this block.', 'agenekt' ) );
+			return Agenekt_Embeds::editor_notice( __( 'add a chat widget ID in the plugin settings or in this block.', 'agenekt' ) );
 		}
 		if ( self::$inline ) {
-			return AppConnect_Embeds::editor_notice( __( 'only one inline chat can be shown per page.', 'agenekt' ) );
+			return Agenekt_Embeds::editor_notice( __( 'only one inline chat can be shown per page.', 'agenekt' ) );
 		}
 
-		$id           = 'appconnect-chat-' . substr( md5( $widget ), 0, 8 );
+		$id           = 'agenekt-chat-' . substr( md5( $widget ), 0, 8 );
 		self::$inline = array(
 			'widget'   => $widget,
 			'selector' => '#' . $id,
 		);
 		$height       = max( 300, min( 1200, absint( $args['height'] ) ) );
 
-		wp_enqueue_style( 'appconnect' );
-		return '<div id="' . esc_attr( $id ) . '" class="appconnect-chat-inline" style="height:' . (int) $height . 'px"></div>';
+		wp_enqueue_style( 'agenekt' );
+		return '<div id="' . esc_attr( $id ) . '" class="agenekt-chat-inline" style="height:' . (int) $height . 'px"></div>';
 	}
 
 	/**
-	 * [appconnect_chat height="600"]
+	 * [agenekt_chat height="600"]
 	 *
 	 * @param array $atts Attributes.
 	 * @return string
@@ -146,7 +146,7 @@ class AppConnect_Chat {
 					'height' => 600,
 				),
 				$atts,
-				'appconnect_chat'
+				'agenekt_chat'
 			)
 		);
 	}

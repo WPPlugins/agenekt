@@ -12,7 +12,7 @@
  * Each item becomes a contact (matched by email) plus an event that the
  * workspace's workflows can start from ("Custom trigger" with the event name).
  *
- * @package AppConnect
+ * @package Agenekt
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -22,10 +22,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Sync hooks.
  */
-class AppConnect_Sync {
+class Agenekt_Sync {
 
-	const BACKFILL_HOOK   = 'appconnect_backfill_users';
-	const BACKFILL_OPTION = 'appconnect_backfill';
+	const BACKFILL_HOOK   = 'agenekt_backfill_users';
+	const BACKFILL_OPTION = 'agenekt_backfill';
 	const BACKFILL_PAGE   = 200;
 
 	/**
@@ -52,7 +52,7 @@ class AppConnect_Sync {
 	public static function init() {
 		add_action( 'user_register', array( __CLASS__, 'user_registered' ), 20 );
 		add_action( self::BACKFILL_HOOK, array( __CLASS__, 'backfill_step' ) );
-		add_action( 'admin_post_appconnect_backfill', array( __CLASS__, 'start_backfill' ) );
+		add_action( 'admin_post_agenekt_backfill', array( __CLASS__, 'start_backfill' ) );
 
 		add_action( 'woocommerce_created_customer', array( __CLASS__, 'woo_customer' ), 20 );
 		add_action( 'woocommerce_order_status_changed', array( __CLASS__, 'woo_order_status' ), 20, 4 );
@@ -71,7 +71,7 @@ class AppConnect_Sync {
 	 * @return bool
 	 */
 	private static function on( $key ) {
-		return AppConnect_Connection::is_connected() && ! empty( AppConnect_Settings::get( $key ) );
+		return Agenekt_Connection::is_connected() && ! empty( Agenekt_Settings::get( $key ) );
 	}
 
 	/* ------------------------------------------------------------------ */
@@ -119,7 +119,7 @@ class AppConnect_Sync {
 		$user    = get_userdata( $user_id );
 		$contact = self::user_contact( $user );
 		if ( $contact ) {
-			AppConnect_Queue::push(
+			Agenekt_Queue::push(
 				'wp_user_registered',
 				$contact,
 				array(
@@ -138,7 +138,7 @@ class AppConnect_Sync {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'You are not allowed to do that.', 'agenekt' ), 403 );
 		}
-		check_admin_referer( 'appconnect_backfill' );
+		check_admin_referer( 'agenekt_backfill' );
 		update_option(
 			self::BACKFILL_OPTION,
 			array(
@@ -150,7 +150,7 @@ class AppConnect_Sync {
 		);
 		wp_schedule_single_event( time(), self::BACKFILL_HOOK );
 		spawn_cron();
-		wp_safe_redirect( AppConnect_Connection::screen_url( array( 'tab' => 'sync', 'appconnect_notice' => 'backfill' ) ) );
+		wp_safe_redirect( Agenekt_Connection::screen_url( array( 'tab' => 'sync', 'agenekt_notice' => 'backfill' ) ) );
 		exit;
 	}
 
@@ -159,7 +159,7 @@ class AppConnect_Sync {
 	 */
 	public static function backfill_step() {
 		$state = get_option( self::BACKFILL_OPTION );
-		if ( ! is_array( $state ) || ! AppConnect_Connection::is_connected() ) {
+		if ( ! is_array( $state ) || ! Agenekt_Connection::is_connected() ) {
 			return;
 		}
 		$users = get_users(
@@ -173,7 +173,7 @@ class AppConnect_Sync {
 		foreach ( $users as $user ) {
 			$contact = self::user_contact( $user );
 			if ( $contact ) {
-				AppConnect_Queue::push( 'wp_user_imported', $contact, array( 'userId' => (int) $user->ID ), 'wordpress' );
+				Agenekt_Queue::push( 'wp_user_imported', $contact, array( 'userId' => (int) $user->ID ), 'wordpress' );
 			}
 		}
 		$state['offset'] = (int) $state['offset'] + count( $users );
@@ -202,7 +202,7 @@ class AppConnect_Sync {
 		$contact = self::user_contact( get_userdata( $customer_id ) );
 		if ( $contact ) {
 			$contact['tags'] = array( 'woocommerce-customer' );
-			AppConnect_Queue::push( 'woo_customer_created', $contact, array( 'customerId' => (int) $customer_id ), 'woocommerce' );
+			Agenekt_Queue::push( 'woo_customer_created', $contact, array( 'customerId' => (int) $customer_id ), 'woocommerce' );
 		}
 	}
 
@@ -232,7 +232,7 @@ class AppConnect_Sync {
 			return;
 		}
 		$event = $map[ $to ];
-		$flag  = '_appconnect_sent_' . $event;
+		$flag  = '_agenekt_sent_' . $event;
 		if ( $order->get_meta( $flag ) ) {
 			return; // Completed after processing is still one paid order.
 		}
@@ -252,7 +252,7 @@ class AppConnect_Sync {
 			}
 		}
 
-		AppConnect_Queue::push(
+		Agenekt_Queue::push(
 			$event,
 			array_filter(
 				array(
@@ -353,7 +353,7 @@ class AppConnect_Sync {
 		$contact['tags']   = array( 'website-form' );
 		$contact['source'] = 'website-form';
 
-		AppConnect_Queue::push(
+		Agenekt_Queue::push(
 			'form_submitted',
 			$contact,
 			array(

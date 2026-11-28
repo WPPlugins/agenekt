@@ -1,22 +1,22 @@
 /**
- * AppConnect support form: sends the request to this site's REST route,
+ * Agenekt support form: sends the request to this site's REST route,
  * which forwards it to the workspace's Support Hub.
  */
 ( function () {
 	'use strict';
-	var cfg = window.AppConnectSupport || {};
+	var cfg = window.AgenektSupport || {};
 
 	function setup( form ) {
 		if ( form.getAttribute( 'data-ready' ) ) { return; }
 		form.setAttribute( 'data-ready', '1' );
 		var started = Date.now();
-		var status = form.querySelector( '.appconnect-support__status' );
+		var status = form.querySelector( '.agenekt-support__status' );
 		var button = form.querySelector( 'button[type="submit"]' );
 		var label = button ? button.textContent : '';
 
 		function say( text, ok ) {
 			status.textContent = text;
-			status.className = 'appconnect-support__status ' + ( ok ? 'is-ok' : 'is-error' );
+			status.className = 'agenekt-support__status ' + ( ok ? 'is-ok' : 'is-error' );
 		}
 
 		form.addEventListener( 'submit', function ( e ) {
@@ -40,7 +40,7 @@
 					if ( r && r.ok ) {
 						say( ( cfg.sent || '%s' ).replace( '%s', r.reference || '' ), true );
 						form.reset();
-						Array.prototype.forEach.call( form.querySelectorAll( '.appconnect-support__row' ), function ( row ) { row.hidden = true; } );
+						Array.prototype.forEach.call( form.querySelectorAll( '.agenekt-support__row' ), function ( row ) { row.hidden = true; } );
 						button.hidden = true;
 					} else {
 						say( ( r && r.error ) || cfg.error, false );
@@ -52,7 +52,7 @@
 	}
 
 	function init() {
-		Array.prototype.forEach.call( document.querySelectorAll( 'form.appconnect-support' ), setup );
+		Array.prototype.forEach.call( document.querySelectorAll( 'form.agenekt-support' ), setup );
 	}
 	if ( document.readyState === 'loading' ) {
 		document.addEventListener( 'DOMContentLoaded', init );
