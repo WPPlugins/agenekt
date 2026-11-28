@@ -1,0 +1,24 @@
+/* AppConnect embeds */
+.appconnect-embed { width: 100%; }
+.appconnect-frame { display: block; width: 100%; border: 0; background: transparent; min-height: 200px; transition: height .2s ease; }
+.appconnect-chat-inline { width: 100%; border-radius: 16px; overflow: hidden; }
+
+.appconnect-qr { margin: 0; max-width: 100%; text-align: center; }
+.appconnect-qr__code svg { display: block; width: 100%; height: auto; }
+.appconnect-qr__label { margin-top: 8px; font-size: 14px; }
+.appconnect-qr__download { display: inline-block; margin-top: 6px; font-size: 13px; }
+
+.appconnect-notice { padding: 12px 14px; border: 1px dashed #c3c4c7; border-radius: 8px; background: #f6f7f7; color: #50575e; font-size: 13px; line-height: 1.4; }
+
+/* Support request form: inherits the theme's fonts and colors */
+.appconnect-support { max-width: 640px; }
+.appconnect-support__title { margin: 0 0 12px; }
+.appconnect-support__row { margin: 0 0 14px; }
+.appconnect-support__row label { display: block; margin-bottom: 4px; font-weight: 600; }
+.appconnect-support__row input, .appconnect-support__row textarea { width: 100%; box-sizing: border-box; }
+.appconnect-support__button[disabled] { opacity: .6; cursor: wait; }
+.appconnect-support__status { margin-top: 10px; }
+.appconnect-support__status.is-error { color: #b32d2e; }
+.appconnect-support__status.is-ok { color: #00733a; }
+.appconnect-hp { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; }
+.appconnect-reviews { width: 100%; }
