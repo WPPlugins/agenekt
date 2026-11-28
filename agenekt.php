@@ -3,7 +3,7 @@
  * Plugin Name:       Agenekt
  * Plugin URI:        https://agenekt.com
  * Description:       Connect this site to your Agenekt workspace in one click: embed its chat, forms, surveys, quizzes, booking calendars, funnels, stores, webinars, reviews and QR codes, and send it your users, WooCommerce orders, form submissions and support requests.
- * Version:           1.0.7
+ * Version:           1.0.8
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Author:            Velocity Automation, Corp.
@@ -28,7 +28,7 @@ if ( defined( 'APPCONNECT_VERSION' ) ) {
 	return;
 }
 
-define( 'APPCONNECT_VERSION', '1.0.7' );
+define( 'APPCONNECT_VERSION', '1.0.8' );
 define( 'APPCONNECT_FILE', __FILE__ );
 define( 'APPCONNECT_DIR', plugin_dir_path( __FILE__ ) );
 define( 'APPCONNECT_URL', plugin_dir_url( __FILE__ ) );
@@ -37,7 +37,7 @@ define( 'APPCONNECT_URL', plugin_dir_url( __FILE__ ) );
  * The default application address. Agencies replace it with their own
  * white-label domain on the settings screen.
  */
-define( 'APPCONNECT_DEFAULT_APP_URL', 'https://connect.getappconnect.com' );
+define( 'APPCONNECT_DEFAULT_APP_URL', 'https://connect.agenekt.com' );
 
 require_once APPCONNECT_DIR . 'includes/class-appconnect-settings.php';
 require_once APPCONNECT_DIR . 'includes/class-appconnect-connection.php';

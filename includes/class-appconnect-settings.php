@@ -15,6 +15,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class AppConnect_Settings {
 
+	/**
+	 * Former default addresses, replaced by the current default when read.
+	 */
+	const LEGACY_APP_URLS = array( 'https://connect.getappconnect.com' );
+
+
 	const OPTION = 'appconnect_settings';
 
 	/**
@@ -43,7 +49,12 @@ class AppConnect_Settings {
 	 */
 	public static function all() {
 		$saved = get_option( self::OPTION, array() );
-		return wp_parse_args( is_array( $saved ) ? $saved : array(), self::defaults() );
+		$saved = is_array( $saved ) ? $saved : array();
+		// Before 1.0.8 the default address was on the retired domain.
+		if ( isset( $saved['app_url'] ) && in_array( untrailingslashit( (string) $saved['app_url'] ), self::LEGACY_APP_URLS, true ) ) {
+			$saved['app_url'] = APPCONNECT_DEFAULT_APP_URL;
+		}
+		return wp_parse_args( $saved, self::defaults() );
 	}
 
 	/**

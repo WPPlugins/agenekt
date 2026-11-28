@@ -31,7 +31,7 @@ if ( ! defined( 'APPCONNECT_VERSION' ) ) {
 	define( 'APPCONNECT_VERSION', 'uninstall' );
 }
 if ( ! defined( 'APPCONNECT_DEFAULT_APP_URL' ) ) {
-	define( 'APPCONNECT_DEFAULT_APP_URL', 'https://connect.getappconnect.com' );
+	define( 'APPCONNECT_DEFAULT_APP_URL', 'https://connect.agenekt.com' );
 }
 if ( ! class_exists( 'AppConnect_Settings' ) ) {
 	require_once __DIR__ . '/includes/class-appconnect-settings.php';

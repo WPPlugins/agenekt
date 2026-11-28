@@ -4,7 +4,7 @@ Tags: crm, chat widget, forms, woocommerce, booking
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.7
+Stable tag: 1.0.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,11 +43,11 @@ Everything is sent in the background: a slow or unreachable workspace never slow
 * Only links on your app address, or domains you allow, can be embedded.
 * Password and payment fields from form plugins are never sent.
 * Scripts load only on pages that use them.
-* Agencies get their own name in WordPress and their own white-label app address.
+* Agencies can use their own white-label app address.
 
 == External services ==
 
-This plugin connects to the Agenekt application, operated by Velocity Automation, Corp. (by default at https://connect.getappconnect.com, or the white-label address an administrator enters in the plugin settings). Nothing is sent until an administrator connects the site, adds an embed or switches on the chat widget.
+This plugin connects to the Agenekt application, operated by Velocity Automation, Corp. (by default at https://connect.agenekt.com, or the white-label address an administrator enters in the plugin settings). Nothing is sent until an administrator connects the site, adds an embed or switches on the chat widget.
 
 * **Connecting** sends this site's address and name to the application (in the administrator's browser), then exchanges a one-time code for a site key from this site's server.
 * **The workspace list** (forms, calendars, chat widgets, pages and which features are available) is read from the application by this site's server, at most every ten minutes while someone edits pages, and when an administrator presses Refresh.
@@ -62,8 +62,8 @@ This plugin connects to the Agenekt application, operated by Velocity Automation
 
 QR codes are drawn in the visitor's browser and send nothing.
 
-Terms of service: https://getappconnect.com/terms
-Privacy policy: https://getappconnect.com/privacy
+Terms of service: https://www.agenekt.com/terms
+Privacy policy: https://www.agenekt.com/privacy
 
 == Installation ==
 
@@ -113,6 +113,10 @@ Check that the widget is switched on in your workspace, that this site's domain 
 QR codes are generated with qrcode-generator by Kazuhiko Arase, MIT license (https://github.com/kazuhikoarase/qrcode-generator). "QR Code" is a registered trademark of DENSO WAVE INCORPORATED.
 
 == Changelog ==
+
+= 1.0.8 =
+* The default app address is now https://connect.agenekt.com. Sites still using the former default address move to it automatically; sites with their own (white-label) address keep it.
+* Terms and privacy links point to agenekt.com.
 
 = 1.0.7 =
 * Plugin renamed to Agenekt (slug and text domain agenekt). Your settings, connection and shortcodes are unchanged.
